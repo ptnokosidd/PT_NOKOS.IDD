@@ -1,0 +1,2919 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PT NOKOS.IDD</title>
+<style>
+:root{
+  --bg:#060309;
+  --card:rgba(24,8,14,.74);
+  --card-solid:#14060b;
+  --line:rgba(239,68,68,.26);
+  --line-soft:rgba(255,255,255,.10);
+  --txt:#f8fafc;
+  --mut:#fca5a5;
+  --mut2:#9ca3af;
+  --acc:#ef4444;
+  --acc2:#991b1b;
+  --ok:#22c55e;
+  --warn:#f59e0b;
+  --err:#ff2a55;
+  --verified:#1d9bf0;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;
+  font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  color:var(--txt);
+  background:#050207;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ================= ANIMATED DARK HORROR RED BACKGROUND ================= */
+.bg-stage{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(185,28,28,.36) 0%, transparent 48%),
+    radial-gradient(circle at 82% 75%, rgba(127,29,29,.42) 0%, transparent 52%),
+    radial-gradient(circle at 50% 50%, #09030c 0%, #030104 100%);
+}
+.bg-orb{
+  position:absolute;
+  border-radius:50%;
+  filter:blur(65px);
+  opacity:.55;
+  animation:driftOrb 14s ease-in-out infinite alternate;
+}
+.bg-orb.o1{width:340px;height:340px;background:#dc2626;top:-80px;left:-90px;animation-duration:13s}
+.bg-orb.o2{width:300px;height:300px;background:#7f1d1d;bottom:8%;right:-80px;animation-duration:17s;animation-delay:-4s}
+.bg-orb.o3{width:240px;height:240px;background:#b91c1c;top:42%;left:25%;opacity:.32;animation-duration:11s;animation-delay:-2s}
+@keyframes driftOrb{
+  0%{transform:translate3d(0,0,0) scale(1)}
+  50%{transform:translate3d(28px,-24px,0) scale(1.14)}
+  100%{transform:translate3d(-22px,30px,0) scale(.94)}
+}
+.bg-grid{
+  position:absolute;
+  inset:-50%;
+  background-image:
+    linear-gradient(rgba(239,68,68,.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(239,68,68,.07) 1px, transparent 1px);
+  background-size:38px 38px;
+  transform:perspective(500px) rotateX(45deg);
+  animation:gridMove 18s linear infinite;
+  opacity:.55;
+}
+@keyframes gridMove{
+  0%{transform:perspective(500px) rotateX(45deg) translateY(0)}
+  100%{transform:perspective(500px) rotateX(45deg) translateY(38px)}
+}
+.bg-vignette{
+  position:absolute;
+  inset:0;
+  background:radial-gradient(circle at center, transparent 45%, rgba(0,0,0,.85) 100%);
+}
+.ember{
+  position:absolute;
+  bottom:-20px;
+  width:4px;
+  height:4px;
+  border-radius:50%;
+  background:#ff3b3b;
+  box-shadow:0 0 10px #ef4444, 0 0 18px #dc2626;
+  animation:riseEmber linear infinite;
+}
+@keyframes riseEmber{
+  0%{transform:translateY(0) scale(.8);opacity:0}
+  20%{opacity:.9}
+  80%{opacity:.6}
+  100%{transform:translateY(-105vh) translateX(22px) scale(1.3);opacity:0}
+}
+
+/* ================= LAYOUT ================= */
+#app{
+  max-width:480px;
+  margin:0 auto;
+  min-height:100vh;
+  position:relative;
+  z-index:2;
+  padding-bottom:124px;
+}
+header{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:14px 16px;
+  border-bottom:1px solid var(--line);
+  position:sticky;
+  top:0;
+  z-index:40;
+  background:rgba(12,4,8,.84);
+  backdrop-filter:blur(14px);
+  box-shadow:0 6px 24px rgba(0,0,0,.45);
+}
+header .t{font-weight:900;font-size:18px;flex:1;line-height:1.1;letter-spacing:.4px}
+header .t small{display:block;font-weight:700;font-size:10px;color:var(--mut);letter-spacing:.7px;margin-top:2px}
+.logo{width:42px;height:42px;flex:none;box-shadow:0 0 14px rgba(239,68,68,.4);border:1px solid rgba(239,68,68,.45)}
+
+/* Putar logo dasbor setiap 3 detik */
+.dash-logo-spin{
+  animation:spinEvery3s 3s cubic-bezier(.4,0,.2,1) infinite;
+  transform-origin:center;
+}
+@keyframes spinEvery3s{
+  0%,72%{transform:rotate(0deg)}
+  100%{transform:rotate(360deg)}
+}
+
+.pill{
+  border:1px solid var(--line);
+  background:rgba(239,68,68,.12);
+  border-radius:999px;
+  padding:7px 13px;
+  font-weight:700;
+  font-size:13px;
+  max-width:135px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color:#fecaca;
+}
+.icon-btn{
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  border:1px solid var(--line);
+  background:rgba(239,68,68,.14);
+  color:#fca5a5;
+  display:grid;
+  place-items:center;
+  font-size:20px;
+  cursor:pointer;
+}
+main{padding:16px}
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:16px;
+  margin-bottom:12px;
+  backdrop-filter:blur(10px);
+  box-shadow:0 10px 28px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.05);
+}
+.row{display:flex;align-items:center;gap:12px}
+.ic{
+  width:48px;
+  height:48px;
+  border-radius:15px;
+  display:grid;
+  place-items:center;
+  flex:none;
+  position:relative;
+  box-shadow:0 6px 16px rgba(0,0,0,.4);
+  overflow:hidden;
+}
+.wa{background:linear-gradient(135deg,#25d366,#128c7e)}
+.wv{background:linear-gradient(135deg,#25d366,#0ea5e9)}
+.swv{
+  width:48px;
+  height:48px;
+  border-radius:50%;
+  background:#14060b;
+  border:1.5px solid rgba(239,68,68,.38);
+  box-shadow:0 4px 12px rgba(0,0,0,.35);
+  padding:0;
+  display:block;
+}
+.swv-img{
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  object-fit:cover;
+  object-position:50% 50%;
+  display:block;
+}
+.wa-svg{width:28px;height:28px;display:block}
+.grow{flex:1;min-width:0}
+.nm{font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sub{color:var(--mut2);font-size:13px;line-height:1.45}
+.chev{color:var(--acc);font-weight:800;font-size:18px}
+.badge{
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.7px;
+  color:#7dd3fc;
+  background:rgba(29,155,240,.14);
+  border:1px solid rgba(29,155,240,.35);
+  padding:2px 7px;
+  border-radius:999px;
+  display:inline-block;
+  margin-bottom:3px;
+}
+.v-tick{width:17px;height:17px;flex:none;display:inline-block;vertical-align:middle}
+
+.btn{
+  display:block;
+  width:100%;
+  border:1px solid rgba(255,120,120,.35);
+  border-radius:16px;
+  padding:15px;
+  font-size:15px;
+  font-weight:800;
+  color:#fff;
+  background:linear-gradient(180deg,#ef4444,#991b1b);
+  box-shadow:0 8px 24px rgba(220,38,38,.42);
+  cursor:pointer;
+  transition:.18s transform,.18s box-shadow;
+}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.42;box-shadow:none;cursor:not-allowed}
+.btn.sec{
+  background:rgba(255,255,255,.06);
+  border:1px solid var(--line);
+  box-shadow:none;
+  color:#fecaca;
+}
+
+input.in, select.in{
+  width:100%;
+  background:rgba(10,3,7,.75);
+  border:1px solid var(--line);
+  color:var(--txt);
+  border-radius:14px;
+  padding:13px 14px;
+  font-size:14px;
+  outline:none;
+  margin-bottom:12px;
+}
+input.in:focus, select.in:focus{
+  border-color:#ef4444;
+  box-shadow:0 0 0 3px rgba(239,68,68,.18);
+}
+label{font-size:12px;font-weight:700;display:block;margin:2px 0 6px;color:#fecaca}
+
+.tabs{display:flex;gap:6px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:14px}
+.tabs button{flex:1;border:0;background:none;color:var(--mut2);padding:11px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer}
+.tabs button.on{background:rgba(239,68,68,.25);color:#fecaca;outline:1px solid rgba(239,68,68,.55)}
+
+.ctry{cursor:pointer;transition:.15s}
+.ctry.sel{outline:2px solid #ef4444;background:rgba(239,68,68,.16)}
+.cc{
+  width:50px;
+  height:50px;
+  border-radius:50%;
+  background:rgba(239,68,68,.18);
+  border:1.5px solid rgba(239,68,68,.45);
+  display:grid;
+  place-items:center;
+  font-weight:800;
+  color:#fecaca;
+  flex:none;
+  font-size:12px;
+  text-align:center;
+  overflow:hidden;
+  padding:0;
+}
+.cc.pkg-circle{
+  background:#14060b;
+  border:1.5px solid rgba(239,68,68,.38);
+  box-shadow:none;
+}
+.cc.pkg-circle img{
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  object-fit:cover;
+  object-position:50% 50%;
+  display:block;
+}
+.price{
+  border:1px solid rgba(239,68,68,.5);
+  background:rgba(239,68,68,.18);
+  color:#fecaca;
+  font-weight:800;
+  border-radius:999px;
+  padding:7px 13px;
+  font-size:13px;
+  white-space:nowrap;
+}
+.rad{width:24px;height:24px;border-radius:50%;border:2px solid var(--mut2);flex:none}
+.sel .rad{border-color:#ef4444;background:radial-gradient(circle,#ef4444 45%,transparent 50%)}
+
+.pkg-meta{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-top:6px;
+}
+.pkg-pill{
+  font-size:11.5px;
+  font-weight:700;
+  color:#fecaca;
+  background:rgba(239,68,68,.13);
+  border:1px solid rgba(239,68,68,.3);
+  border-radius:999px;
+  padding:3px 9px;
+}
+
+.sticky-cta{position:fixed;left:0;right:0;bottom:84px;max-width:480px;margin:0 auto;padding:0 16px;z-index:30}
+nav{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;padding:10px 12px 14px;z-index:45;background:linear-gradient(180deg,transparent,#050207 40%)}
+nav .bar{display:flex;gap:4px;border:1px solid var(--line);background:rgba(18,5,10,.96);border-radius:26px;padding:7px;box-shadow:0 -4px 24px rgba(0,0,0,.6)}
+nav button{flex:1;border:0;background:none;color:var(--mut2);padding:8px 2px;border-radius:18px;font-size:11px;font-weight:700;display:grid;gap:3px;justify-items:center;cursor:pointer}
+nav button .e{font-size:18px}
+nav button.on{color:#fecaca;background:rgba(239,68,68,.24);outline:1px solid rgba(239,68,68,.4)}
+
+/* ================= MODAL & QR GLOW ================= */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:100;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px)}
+.sheet{
+  width:100%;
+  max-width:480px;
+  max-height:92vh;
+  overflow:auto;
+  background:radial-gradient(circle at top, #240811 0%, #0d0408 75%);
+  border:1px solid rgba(239,68,68,.45);
+  border-radius:26px 26px 0 0;
+  padding:20px;
+  box-shadow:0 -10px 40px rgba(220,38,38,.28);
+}
+.qris-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:rgba(239,68,68,.16);
+  border:1px solid rgba(239,68,68,.45);
+  color:#fecaca;
+  padding:5px 12px;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.6px;
+  margin-top:6px;
+}
+.qr-wrap{
+  position:relative;
+  width:276px;
+  margin:14px auto;
+  padding:12px;
+  border-radius:24px;
+  background:linear-gradient(145deg, rgba(239,68,68,.28), rgba(20,5,10,.9));
+  border:1.5px solid rgba(248,113,113,.65);
+  box-shadow:0 0 28px rgba(239,68,68,.45), inset 0 0 18px rgba(239,68,68,.25);
+  animation:pulseQr 2.6s ease-in-out infinite;
+}
+@keyframes pulseQr{
+  0%,100%{box-shadow:0 0 22px rgba(239,68,68,.4), inset 0 0 14px rgba(239,68,68,.2)}
+  50%{box-shadow:0 0 38px rgba(239,68,68,.75), inset 0 0 22px rgba(239,68,68,.38)}
+}
+.qrbox{
+  background:#fff;
+  border-radius:16px;
+  padding:10px;
+  width:248px;
+  height:248px;
+  margin:0 auto;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+}
+.qrbox img{width:100%;height:100%;object-fit:contain}
+.qr-foot{
+  text-align:center;
+  font-size:11px;
+  font-weight:800;
+  color:#fecaca;
+  margin-top:8px;
+  letter-spacing:.8px;
+}
+.qrph{color:#333;text-align:center;font-size:13px;font-weight:700;border:3px dashed #999;border-radius:12px;padding:30px 14px;width:100%}
+
+ol.steps{margin:10px 0;padding-left:20px;color:var(--mut2);font-size:13px;line-height:1.7}
+ol.steps b{color:var(--txt)}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px}
+.tag.ok{background:rgba(34,197,94,.2);color:var(--ok);border:1px solid rgba(34,197,94,.35)}
+.tag.fail{background:rgba(239,68,68,.22);color:#fca5a5;border:1px solid rgba(239,68,68,.45)}
+.empty{text-align:center;color:var(--mut2);padding:40px 0}
+
+/* ================= CHAT AI & LIVE CHAT RESELLER ================= */
+.msgs{max-height:310px;overflow:auto;display:grid;gap:8px;margin-bottom:10px;padding-right:4px}
+.m{padding:10px 13px;border-radius:14px;font-size:13.5px;max-width:88%;line-height:1.45;word-wrap:break-word}
+.m.b{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.08)}
+.m.u{background:linear-gradient(135deg,#ef4444,#b91c1c);justify-self:end;color:#fff}
+.m.r{background:linear-gradient(135deg,rgba(29,155,240,.22),rgba(15,23,42,.92));border:1px solid rgba(29,155,240,.45);justify-self:start;color:#f8fafc}
+.m-meta{font-size:11px;font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:4px;opacity:.92}
+.m-time{font-size:10px;opacity:.65;margin-top:4px;text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips button{border:1px solid var(--line);background:rgba(239,68,68,.12);color:#fecaca;border-radius:999px;padding:6px 11px;font-size:12px;cursor:pointer;text-align:left}
+.chat-bar{display:flex;gap:8px;align-items:center}
+.chat-bar input{margin:0;flex:1}
+.chat-send{
+  border:0;
+  border-radius:14px;
+  padding:13px 16px;
+  font-weight:800;
+  color:#fff;
+  background:linear-gradient(180deg,#ef4444,#991b1b);
+  cursor:pointer;
+  flex:none;
+}
+
+.wa-chat-shell{
+  background:radial-gradient(circle at top, rgba(16,42,32,.75), rgba(10,16,20,.95));
+  border:1px solid rgba(37,211,102,.32);
+  border-radius:18px;
+  padding:12px;
+  margin-bottom:12px;
+}
+.wa-chat-head{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding-bottom:10px;
+  margin-bottom:10px;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.wa-avatar{
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  object-fit:cover;
+  border:1.5px solid rgba(37,211,102,.6);
+  flex:none;
+}
+.ticket-item{
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:12px;
+  margin-bottom:8px;
+  cursor:pointer;
+  transition:.15s;
+}
+.ticket-item.on{
+  border-color:#25d366;
+  background:rgba(37,211,102,.12);
+}
+
+.otp{font-size:30px;letter-spacing:6px;font-weight:900;text-align:center;color:#fecaca}
+.note{font-size:12px;color:var(--mut2);line-height:1.5}
+.timer-box{background:rgba(239,68,68,.1);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:center;margin:8px 0 12px}
+.timer-val{font-size:20px;font-weight:900;color:#fca5a5;font-variant-numeric:tabular-nums}
+.timer-val.warn{color:var(--warn)}
+.timer-val.fail{color:#ff2a55}
+
+.upload-box{border:2px dashed rgba(239,68,68,.42);background:rgba(239,68,68,.06);border-radius:16px;padding:14px;text-align:center;margin:12px 0;cursor:pointer;transition:.2s}
+.upload-box.has-file{border-color:var(--ok);background:rgba(34,197,94,.08)}
+.upload-box.unpaid{border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.08)}
+.proof-preview{max-width:100%;max-height:160px;border-radius:12px;margin-top:8px;border:1px solid var(--line);object-fit:contain}
+.warn-banner{background:rgba(239,68,68,.16);border:1px solid rgba(239,68,68,.45);color:#fecaca;border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:700;text-align:center;margin:8px 0}
+
+/* ================= DASHBOARD & BANNER ================= */
+.dash-head{display:flex;align-items:center;justify-content:space-between;margin:14px 0 10px}
+.dash-title{font-size:17px;font-weight:900;margin:0;letter-spacing:.3px}
+.live-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(239,68,68,.16);border:1px solid rgba(239,68,68,.45);color:#fca5a5;font-size:11px;font-weight:800;letter-spacing:.5px}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#ef4444;box-shadow:0 0 10px #ef4444;animation:blinkDot 1.2s infinite}
+@keyframes blinkDot{0%,100%{opacity:1}50%{opacity:.25}}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.dash-box{background:rgba(24,8,14,.82);border:1px solid var(--line);border-radius:20px;padding:14px 14px 16px;backdrop-filter:blur(8px)}
+.dash-chip{display:inline-flex;align-items:center;gap:7px;background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.28);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700;color:#fecaca;margin-bottom:10px}
+.dash-num{font-size:23px;font-weight:900;letter-spacing:.3px;color:#ffffff;font-variant-numeric:tabular-nums}
+
+.brand-banner{border-radius:22px;overflow:hidden;border:1px solid var(--line);margin-bottom:14px;background:#0d0408;position:relative;box-shadow:0 12px 30px rgba(0,0,0,.55)}
+.brand-banner img{width:100%;height:185px;object-fit:cover;display:block}
+.brand-banner-cap{padding:12px 16px;background:linear-gradient(135deg,rgba(185,28,28,.45),rgba(20,5,10,.92));display:flex;align-items:center;justify-content:space-between;gap:10px}
+
+.promo-strip{
+  border-radius:20px;
+  overflow:hidden;
+  border:1px solid rgba(239,68,68,.45);
+  background:linear-gradient(135deg,#2a0710 0%,#120408 55%,#3b0914 100%);
+  padding:14px;
+  margin-bottom:14px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  box-shadow:0 8px 24px rgba(220,38,38,.22);
+}
+.promo-art{
+  width:74px;
+  height:74px;
+  border-radius:16px;
+  flex:none;
+  border:1px solid rgba(248,113,113,.45);
+  box-shadow:0 0 18px rgba(239,68,68,.4);
+  overflow:hidden;
+}
+.promo-tag{
+  display:inline-block;
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:.8px;
+  color:#fff;
+  background:#dc2626;
+  padding:3px 8px;
+  border-radius:999px;
+  margin-bottom:5px;
+}
+
+.verify-box{
+  background:rgba(0,0,0,.32);
+  border:1px solid rgba(239,68,68,.3);
+  border-radius:16px;
+  padding:12px;
+  margin:10px 0;
+}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+.prog-wrap{width:100%;height:12px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;margin:10px 0}
+.prog-bar{height:100%;width:0%;background:linear-gradient(90deg,#22c55e,#16a34a);transition:width .25s ease;box-shadow:0 0 14px rgba(34,197,94,.5)}
+.otp-live-panel{
+  background:rgba(0,0,0,.35);border:1px solid rgba(239,68,68,.35);
+  border-radius:16px;padding:12px;margin-top:10px;
+}
+.otp-status-row{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;color:#fca5a5;margin-bottom:6px}
+.otp-meter{height:8px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+.otp-meter-fill{height:100%;background:linear-gradient(90deg,#ef4444,#f59e0b,#22c55e);transition:width .6s linear}
+
+/* ================= SMOOTH PANEL RESELLER PT NOKOS.IDD ================= */
+.reseller-panel-wrap{
+  animation:fadeSmooth .28s ease-out;
+}
+@keyframes fadeSmooth{
+  from{opacity:0;transform:translateY(6px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.reseller-hero{
+  background:linear-gradient(145deg,rgba(24,10,16,.88),rgba(12,5,9,.94));
+  border:1px solid rgba(239,68,68,.28);
+  border-radius:20px;
+  padding:15px;
+  margin-bottom:12px;
+  box-shadow:0 8px 24px rgba(0,0,0,.38);
+  transition:border-color .2s ease, transform .2s ease;
+}
+.ticket-item{
+  transition:background-color .2s ease, border-color .2s ease, transform .18s ease;
+}
+.ticket-item:hover{
+  border-color:rgba(248,113,113,.45);
+  background:rgba(255,255,255,.06);
+}
+
+/* ================= GACHA NOKOS ROLLING ================= */
+.gacha-stage{
+  background:radial-gradient(circle at top, rgba(239,68,68,.24), rgba(14,4,9,.96));
+  border:1px solid rgba(239,68,68,.46);
+  border-radius:22px;
+  padding:16px;
+  margin:12px 0;
+  text-align:center;
+  box-shadow:0 12px 32px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.07);
+}
+.gacha-pointer{
+  font-size:20px;
+  line-height:1;
+  color:#fde047;
+  text-shadow:0 0 14px rgba(250,204,21,.85);
+  margin-bottom:4px;
+}
+.gacha-reel{
+  position:relative;
+  height:142px;
+  border-radius:18px;
+  background:rgba(6,2,6,.92);
+  border:2px solid rgba(248,113,113,.62);
+  overflow:hidden;
+  box-shadow:inset 0 0 28px rgba(0,0,0,.9);
+}
+.gacha-reel::before,
+.gacha-reel::after{
+  content:"";
+  position:absolute;
+  left:0;right:0;
+  height:36px;
+  z-index:4;
+  pointer-events:none;
+}
+.gacha-reel::before{
+  top:0;
+  background:linear-gradient(180deg, rgba(6,2,6,.96), rgba(6,2,6,0));
+}
+.gacha-reel::after{
+  bottom:0;
+  background:linear-gradient(0deg, rgba(6,2,6,.96), rgba(6,2,6,0));
+}
+.gacha-center-line{
+  position:absolute;
+  left:8px;right:8px;top:50%;
+  transform:translateY(-50%);
+  height:56px;
+  border-top:1.5px solid rgba(253,224,71,.5);
+  border-bottom:1.5px solid rgba(253,224,71,.5);
+  background:rgba(239,68,68,.09);
+  border-radius:12px;
+  z-index:3;
+  pointer-events:none;
+}
+.gacha-strip{
+  display:flex;
+  flex-direction:column;
+  will-change:transform;
+  padding:43px 10px;
+}
+.gacha-tile{
+  height:56px;
+  flex:none;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:0 12px;
+  border-radius:10px;
+}
+.gacha-tile-title{
+  font-size:14px;
+  font-weight:900;
+  color:#ffffff;
+  text-align:left;
+}
+.gacha-tile-tag{
+  font-size:10px;
+  font-weight:800;
+  padding:3px 7px;
+  border-radius:999px;
+  background:rgba(239,68,68,.2);
+  border:1px solid rgba(239,68,68,.42);
+  color:#fecaca;
+  white-space:nowrap;
+}
+.gacha-pills{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:7px;
+  margin-top:12px;
+  text-align:left;
+}
+.gacha-mini{
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(239,68,68,.24);
+  border-radius:12px;
+  padding:8px 10px;
+  font-size:11.5px;
+  color:#fecaca;
+  font-weight:700;
+}
+
+
+/* ================= TESTIMONI PEMBELI LIVE & RATING BINTANG 4-5 ================= */
+.testi-section{margin:16px 0 14px}
+.testi-summary{
+  background:linear-gradient(135deg, rgba(239,68,68,.18), rgba(20,5,10,.9));
+  border:1px solid rgba(239,68,68,.38);
+  border-radius:20px;
+  padding:14px 16px;
+  margin-bottom:10px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  box-shadow:0 8px 22px rgba(0,0,0,.45);
+}
+.testi-score{font-size:26px;font-weight:900;color:#fde047;line-height:1;letter-spacing:.3px}
+.testi-stars{color:#facc15;font-size:13.5px;letter-spacing:1.5px;text-shadow:0 0 10px rgba(250,204,21,.45)}
+.testi-feed{
+  display:grid;
+  gap:9px;
+  max-height:540px;
+  overflow-y:auto;
+  padding-right:2px;
+}
+.testi-card{
+  background:rgba(24,8,14,.86);
+  border:1px solid rgba(239,68,68,.28);
+  border-radius:18px;
+  padding:13px 14px;
+  backdrop-filter:blur(8px);
+  box-shadow:0 6px 18px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.04);
+  transition:transform .2s ease, border-color .2s ease;
+}
+.testi-card.pop-in{
+  animation:testiPop .42s cubic-bezier(.22,1,.36,1);
+  border-color:rgba(250,204,21,.55);
+}
+@keyframes testiPop{
+  0%{opacity:0;transform:translateY(-10px) scale(.97)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+.testi-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.testi-av{
+  width:38px;height:38px;border-radius:50%;
+  background:linear-gradient(135deg,#ef4444,#7f1d1d);
+  border:1.5px solid rgba(248,113,113,.55);
+  display:grid;place-items:center;
+  font-weight:900;font-size:13px;color:#fff;flex:none;
+}
+.testi-buy-pill{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:11px;font-weight:800;
+  color:#86efac;
+  background:rgba(34,197,94,.14);
+  border:1px solid rgba(34,197,94,.34);
+  border-radius:999px;
+  padding:3px 9px;
+  margin-bottom:7px;
+}
+.testi-bubble{
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:12px;
+  padding:9px 11px;
+  font-size:13px;
+  color:#f8fafc;
+  line-height:1.45;
+}
+
+</style>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+</head>
+<body>
+
+<div class="bg-stage" aria-hidden="true">
+  <div class="bg-grid"></div>
+  <div class="bg-orb o1"></div>
+  <div class="bg-orb o2"></div>
+  <div class="bg-orb o3"></div>
+  <div id="embers"></div>
+  <div class="bg-vignette"></div>
+</div>
+
+<div id="app"></div>
+
+<script>
+const BRAND = "PT NOKOS.IDD";
+const LOGO_FILE = "https://res.cloudinary.com/phoimoc4/image/upload/f_auto,q_auto/1000085912";
+const SEWA_WA_LOGO_FILE = "https://img.remit.ee/i/Y7VbJxlMGiBF";
+const QR_FILE   = "https://instasize.com/api/image/68a4a2f415490b5df7ee0706da915d7c680915cb58689f61bf03a0a859513baf.jpeg";
+const QR_EXPIRE_SECONDS = 10 * 60;
+const OTP_WAIT_SECONDS  = 10 * 60;
+
+/* Kredensial Login Panel Reseller PT NOKOS.IDD */
+const RESELLER_USER = "PT NOKOS.IDD";
+const RESELLER_PASS = "BAGUS MAS";
+
+/* Counter dasar + progres otomatis */
+const BASE_TOTAL_ORDER = 1426164;
+const BASE_TOTAL_USER  = 90447;
+const ORDER_STEP_MS    = 20 * 60 * 1000;
+const USER_STEP_MS     = 20 * 60 * 1000;
+
+/* Nama penerima wajib sama persis dengan bukti pembayaran */
+const VALID_RECEIVER = "PT_NOKOS.IDD, Sembako";
+const VALID_MERCHANT_LABELS = [
+  "pt_nokos.idd, sembako",
+  "pt_nokos.idd sembako",
+  "pt nokos.idd, sembako"
+];
+
+(function initEmbers(){
+  const wrap = document.getElementById("embers");
+  if(!wrap) return;
+  for(let i=0;i<22;i++){
+    const e = document.createElement("span");
+    e.className = "ember";
+    e.style.left = (Math.random()*100).toFixed(1) + "%";
+    e.style.animationDuration = (6 + Math.random()*9).toFixed(1) + "s";
+    e.style.animationDelay = (-Math.random()*10).toFixed(1) + "s";
+    const sz = (2 + Math.random()*3.5).toFixed(1) + "px";
+    e.style.width = sz;
+    e.style.height = sz;
+    wrap.appendChild(e);
+  }
+})();
+
+const WA_ICON_SVG = `<svg class="wa-svg" viewBox="0 0 32 32" fill="none">
+  <path fill="#fff" d="M16.04 3.2c-7.06 0-12.8 5.73-12.8 12.79 0 2.25.59 4.45 1.71 6.39L3.13 29l6.79-1.78a12.77 12.77 0 0 0 6.12 1.56h.01c7.05 0 12.79-5.73 12.79-12.79 0-3.42-1.33-6.63-3.75-9.05A12.71 12.71 0 0 0 16.04 3.2Zm0 23.42h-.01a10.6 10.6 0 0 1-5.4-1.48l-.39-.23-4.03 1.06 1.08-3.93-.25-.4a10.62 10.62 0 0 1-1.63-5.65c0-5.86 4.77-10.63 10.64-10.63 2.84 0 5.51 1.11 7.52 3.12a10.56 10.56 0 0 1 3.11 7.52c0 5.86-4.77 10.62-10.64 10.62Zm5.83-7.96c-.32-.16-1.89-.93-2.18-1.04-.29-.11-.5-.16-.72.16-.21.32-.82 1.04-1.01 1.25-.19.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.59-.95-.85-1.59-1.89-1.78-2.21-.19-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.19.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.72-1.73-.98-2.37-.26-.62-.52-.54-.72-.55h-.61c-.21 0-.56.08-.85.4-.29.32-1.12 1.09-1.12 2.66 0 1.57 1.14 3.09 1.3 3.3.16.21 2.25 3.43 5.45 4.81.76.33 1.36.53 1.82.67.76.24 1.46.21 2.01.13.61-.09 1.89-.77 2.15-1.52.27-.75.27-1.39.19-1.52-.08-.13-.29-.21-.61-.37Z"/>
+</svg>`;
+
+const VERIFIED_TICK_SVG = `<svg class="v-tick" viewBox="0 0 24 24" aria-label="Verified">
+  <path fill="#1d9bf0" d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34z"/>
+  <path fill="#ffffff" d="M10.54 16.2 6.8 12.46l1.41-1.42 2.33 2.33 5.25-5.25 1.42 1.41-6.67 6.67z"/>
+</svg>`;
+
+const RHINO_ICON_SVG = `<svg class="wa-svg" viewBox="0 0 64 64" fill="none" aria-label="Logo Badak">
+  <path d="M12 40c0-10 7-18 18-18h10c6 0 11 4 13 9l6 3c1.5.8 1.5 3 0 3.8l-5 2.5c-1 4.5-4.5 8.7-10 9.7H22c-6 0-10-4.2-10-10z" fill="#ffffff"/>
+  <path d="M51 30l9-9c1.2-1.2 3.2-.2 2.8 1.5l-2.3 9.5-9.5-2z" fill="#fef08a"/>
+  <path d="M44 25l4.5-6c.9-1.2 2.8-.6 2.6.9l-.9 6.6-6.2-1.5z" fill="#fde047"/>
+  <path d="M29 22l-3-7c-.5-1.2 1-2.3 2-1.5l5 4.5-4 4z" fill="#e2e8f0"/>
+  <circle cx="43" cy="32" r="2.3" fill="#0f172a"/>
+  <path d="M26 24v24M35 24c1.5 7 1.5 16 0 24" stroke="#94a3b8" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M50 38c2.2 0 4 1.3 4.5 3" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+</svg>`;
+
+const LIVE_CHAT_ISSUES = [
+  "Kode OTP tidak masuk",
+  "Nomor tidak bisa dimasukkan",
+  "Masalah lainnya"
+];
+
+const SUPER_INSTAN_POSTER = `<svg viewBox="0 0 120 120" width="100%" height="100%">
+  <defs>
+    <linearGradient id="siBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="55%" stop-color="#991b1b"/>
+      <stop offset="100%" stop-color="#18040a"/>
+    </linearGradient>
+    <linearGradient id="bolt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" fill="url(#siBg)"/>
+  <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="2" stroke-dasharray="6 4"/>
+  <polygon points="67,16 36,64 58,64 51,104 86,54 63,54" fill="url(#bolt)" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="14" y="88" width="92" height="20" rx="10" fill="rgba(0,0,0,.72)" stroke="rgba(255,255,255,.35)"/>
+  <text x="60" y="101" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="9.5" font-weight="900" fill="#ffffff">OTP KILAT</text>
+</svg>`;
+
+const SEWA_VERMET_PACKAGES = [
+  {
+    id: "pkg_1w_200",
+    code: "1W-200",
+    title: "WhatsApp",
+    duration: "Masa pemakaian 1 minggu",
+    limitText: "Max 200 chat / hari",
+    price: 40000
+  },
+  {
+    id: "pkg_1w_300",
+    code: "1W-300",
+    title: "WhatsApp VERMET",
+    duration: "Masa pemakaian 1 MINGGU",
+    limitText: "Max 300 chat / hari",
+    price: 60000
+  },
+  {
+    id: "pkg_2w_400",
+    code: "2W-400",
+    title: "WhatsApp",
+    duration: "Masa pemakaian 2 minggu",
+    limitText: "Max 400 chat / hari",
+    price: 80000
+  },
+  {
+    id: "pkg_5w_500",
+    code: "5W-500",
+    title: "WhatsApp VERMET",
+    duration: "Masa pemakaian 5 minggu",
+    limitText: "Max 500 chat / hari",
+    price: 100000
+  },
+  {
+    id: "pkg_6w_600",
+    code: "6W-600",
+    title: "WhatsApp VERMET",
+    duration: "Masa pemakaian 6 MINGGU",
+    limitText: "Max 600 chat / hari",
+    price: 120000
+  }
+];
+
+const COUNTRIES = {
+  ID:["Indonesia","+62 XX XXXXXXX"],US:["Amerika Serikat","+1 XXX-XXX-XXXX"],GB:["Inggris Raya","+44 XXX XXX XXXX"],
+  CA:["Kanada","+1 XXX-XXX-XXXX"],IN:["India","+91 XXXXX XXXXX"],BR:["Brasil","+55 XX XXXX-XXXX"],
+  PH:["Filipina","+63 X XXXX XXXX"],CO:["Kolombia","+57 XXX XXXXXXX"],ZA:["Afrika Selatan","+27 XX XXX XXXX"],
+  MA:["Maroko","+212 X XX XX XX XX"],CL:["Cile","+56 XXX XXX XXX"],NL:["Belanda","+31 XX XXX XXXX"],
+  AR:["Argentina","+54 XX XXXX-XXXX"],TH:["Thailand","+66 X XXXX XXXX"],MX:["Meksiko","+52 XXX XXX XXXX"],
+  JP:["Jepang","+81 X-XXXX-XXXX"],DK:["Denmark","+45 XX XX XX XX"],FI:["Finlandia","+358 XX XXXXXXX"],
+  NP:["Nepal","+977 X-XXXXXXX"],IQ:["Irak","+964 X XXX XXX XXX"],BD:["Bangladesh","+880 X-XXXXXXX"],
+  KG:["Kirgizstan","+996 XXX XXX XXX"],PA:["Panama","+507 XXX-XXXX"],
+  MY:["Malaysia","+60 XX-XXXX XXXX"],SG:["Singapura","+65 XXXX XXXX"],VN:["Vietnam","+84 XX XXXX XXXX"],
+  KR:["Korea Selatan","+82 10-XXXX-XXXX"],AU:["Australia","+61 4XX XXX XXX"],DE:["Jerman","+49 1XX XXXXXXX"],
+  FR:["Prancis","+33 X XX XX XX XX"],IT:["Italia","+39 3XX XXX XXXX"],ES:["Spanyol","+34 6XX XXX XXX"],
+  RU:["Rusia","+7 9XX XXX-XX-XX"],TR:["Turki","+90 5XX XXX XXXX"],SA:["Arab Saudi","+966 5X XXX XXXX"],
+  AE:["Uni Emirat Arab","+971 5X XXX XXXX"],EG:["Mesir","+20 1XX XXX XXXX"],NG:["Nigeria","+234 80X XXX XXXX"],
+  PE:["Peru","+51 9XX XXX XXX"],PL:["Polandia","+48 XXX XXX XXX"],SE:["Swedia","+46 7X-XXX XX XX"],
+  CH:["Swiss","+41 7X XXX XX XX"],HK:["Hong Kong","+852 XXXX XXXX"],TW:["Taiwan","+886 9XX XXX XXX"],PK:["Pakistan","+92 3XX XXXXXXX"]
+};
+
+const SERVICES = {
+  sewa_vermet:{
+    name:"SEWA WHATSAPP VERMET",
+    verified:true,
+    cls:"wa",
+    badge:"SEWA PAKET",
+    mode:"packages",
+    desc:"Pilih paket durasi & limit chat · bayar QRIS dulu · langsung dapat nomor",
+    packages:SEWA_VERMET_PACKAGES
+  },
+  vermet:{
+    name:"WhatsApp Vermet",
+    verified:true,
+    cls:"wv",
+    badge:"META VERIFIED",
+    mode:"country",
+    prices:{
+      ID:75000,
+      BR:85000,
+      PH:50000,IN:50000,VN:50000,BD:50000,NP:50000,TH:50000,MY:55000,
+      ZA:55000,NG:55000,EG:55000,CO:60000,PE:60000,AR:60000,CL:60000,
+      MX:65000,MA:65000,TR:65000,PK:65000,KG:60000,PA:65000,IQ:65000,
+      CA:70000,US:70000,GB:70000,NL:70000,DE:75000,FR:75000,IT:70000,
+      ES:70000,PL:65000,SE:75000,DK:75000,FI:75000,CH:80000,RU:65000,
+      SG:75000,JP:75000,KR:75000,AU:75000,HK:70000,TW:70000,SA:80000,AE:80000
+    }
+  },
+  gacha:{
+    name:"Gacha Nokos",
+    verified:true,
+    cls:"wa",
+    badge:"ROLLING GACHA",
+    mode:"gacha",
+    price:30000,
+    desc:"Rolling hadiah nokos · bayar QRIS Rp30.000 dulu · putar gacha"
+  }
+};
+
+const GUIDE = [
+  "Pilih paket atau negara lalu tekan Lanjutkan ke QRIS",
+  "Scan QRIS dan bayar pas ke PT_NOKOS.IDD, Sembako (tidak kurang/lebih)",
+  "Unggah foto/screenshot bukti pembayaran yang jelas dalam 10 menit",
+  "Setelah pembayaran terverifikasi, nomor virtual langsung diberikan & aktif",
+  "Masukkan nomor di WhatsApp dan terima kode OTP via SMS"
+];
+
+const FAQ = {
+  "Cara beli":"Pilih layanan (SEWA WHATSAPP VERMET / WhatsApp Vermet / Gacha Nokos Rp30.000), pilih paket, negara, atau Gacha Nokos, tekan Lanjutkan ke QRIS, bayar dengan nominal pas ke PT_NOKOS.IDD, Sembako dalam 10 menit, lalu unggah bukti pembayaran.",
+  "Nominal & nama":"Nama penerima wajib sama persis yaitu PT_NOKOS.IDD, Sembako dan nominal pembayaran harus pas (tidak kurang dan tidak lebih) sesuai harga produk yang dibeli.",
+  "Paket Sewa Vermet":"Tersedia 5 paket: 1 minggu (Rp40.000 · max 200 chat/hari), 1 MINGGU Vermet (Rp60.000 · max 300 chat/hari), 2 minggu (Rp80.000 · max 400 chat/hari), 5 minggu (Rp100.000 · max 500 chat/hari), dan 6 MINGGU Vermet (Rp120.000 · max 600 chat/hari).",
+  "Gacha Nokos":"Gacha Nokos seharga Rp30.000 dengan sistem rolling hadiah nokos seperti WhatsApp Vermet, Nokos Luar, Uang Rp50.000, hingga Nokos Gratis Sewa 1 Bulan."
+};
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem("gs_live_v4");
+    const parsed = raw ? JSON.parse(raw) : {};
+    const now = Date.now();
+    const savedUsers = Array.isArray(parsed.users) ? parsed.users : [];
+    const savedCreds = parsed.savedLogin || null;
+    let activeUser = parsed.user || null;
+    if(!activeUser && savedCreds && savedCreds.id && savedCreds.pw){
+      const found = savedUsers.find(u=>u.id===savedCreds.id && u.pw===savedCreds.pw);
+      if(found) activeUser = found;
+    }
+    const persistedEpoch = (typeof parsed.counterEpoch === "number" && parsed.counterEpoch > 0)
+      ? parsed.counterEpoch
+      : now;
+    return {
+      user: activeUser,
+      users: savedUsers,
+      savedLogin: savedCreds,
+      orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+      counterEpoch: persistedEpoch,
+      chatHistory: Array.isArray(parsed.chatHistory) ? parsed.chatHistory : [],
+      resellerChats: Array.isArray(parsed.resellerChats) ? parsed.resellerChats : [],
+      resellerAuthed: !!parsed.resellerAuthed,
+      resellerSavedCreds: parsed.resellerSavedCreds || null
+    };
+  }catch(e){
+    return {
+      user:null,users:[],savedLogin:null,orders:[],counterEpoch:Date.now(),
+      chatHistory:[],resellerChats:[],resellerAuthed:false,resellerSavedCreds:null
+    };
+  }
+}
+
+const S = loadState();
+if(S.resellerSavedCreds && S.resellerSavedCreds.u === RESELLER_USER && S.resellerSavedCreds.p === RESELLER_PASS){
+  S.resellerAuthed = true;
+}
+save();
+
+let view = S.user ? "home" : "auth";
+let authTab = S.users.length ? "login" : "daftar";
+let svc = null, pick = null, q = "";
+let activeCheckout = null, activeOrderModalId = null;
+let selectedTicketId = null;
+
+function save(){
+  try{ localStorage.setItem("gs_live_v4", JSON.stringify(S)); }catch(e){}
+}
+const rp = n => "Rp" + Number(n || 0).toLocaleString("id-ID");
+const $ = s => document.querySelector(s);
+const fmtDur = sec => {
+  const s = Math.max(0, Math.floor(sec));
+  const m = Math.floor(s / 60), r = s % 60;
+  return `${String(m).padStart(2,"0")}:${String(r).padStart(2,"0")}`;
+};
+
+function getLiveCounters(){
+  if(typeof S.counterEpoch !== "number" || !S.counterEpoch){
+    S.counterEpoch = Date.now();
+    save();
+  }
+  const elapsedMs = Math.max(0, Date.now() - S.counterEpoch);
+  const autoOrders = Math.floor(elapsedMs / ORDER_STEP_MS);
+  const autoUsers  = Math.floor(elapsedMs / USER_STEP_MS);
+  const totalOrder = BASE_TOTAL_ORDER + autoOrders + S.orders.length;
+  const totalUser  = BASE_TOTAL_USER + autoUsers + Math.max(S.users.length, S.user ? 1 : 0);
+  return { totalOrder, totalUser };
+}
+
+const logoSVG = `<svg class="logo" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ef4444"/><stop offset="1" stop-color="#7f1d1d"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><text x="32" y="42" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="24" fill="#fff">PT</text><circle cx="52" cy="12" r="5" fill="#25d366"/></svg>`;
+function logo(spinClass){
+  const cls = spinClass ? `logo ${spinClass}` : "logo";
+  return `<img class="${cls}" src="${LOGO_FILE}" onerror="this.outerHTML=logoSVG" style="border-radius:12px;object-fit:cover">`;
+}
+
+function profileInitialAvatar(name){
+  const clean = String(name || "U").trim();
+  const initial = clean ? clean.charAt(0).toUpperCase() : "U";
+  return `<div style="width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,#ef4444,#7f1d1d);border:2px solid rgba(248,113,113,.65);box-shadow:0 0 24px rgba(239,68,68,.45);display:grid;place-items:center;font-size:36px;font-weight:900;color:#ffffff;letter-spacing:1px">${escapeHtml(initial)}</div>`;
+}
+
+function header(title, back){
+  const isDash = !title;
+  const mainTitle = title
+    ? escapeHtml(title)
+    : `<span style="display:inline-flex;align-items:center;gap:5px">${BRAND} ${VERIFIED_TICK_SVG}</span><small>NOMOR VIRTUAL WHATSAPP · QRIS</small>`;
+  return `<header>${back?`<button class="icon-btn" onclick="go('${back}')">‹</button>`:logo(isDash ? "dash-logo-spin" : "")}
+  <div class="t">${mainTitle}</div>
+  <div class="pill">👤 ${S.user?escapeHtml(S.user.name):"Tamu"}</div></header>`;
+}
+
+function navbar(){
+  const it = [["home","🏠","Beranda"],["layanan","▦","Layanan"],["riwayat","🕘","Riwayat"],["bantuan","🤖","Asisten AI"],["profil","👤","Profil"]];
+  return `<nav><div class="bar">${it.map(([k,e,l])=>`<button class="${view===k||(k==="layanan"&&view==="negara")||(k==="profil"&&(view==="livechat"||view==="reseller"))?'on':''}" onclick="go('${k}')"><span class="e">${e}</span>${l}</button>`).join("")}</div></nav>`;
+}
+
+function authView(){
+  const reg = authTab === "daftar";
+  const preId = (!reg && S.savedLogin && S.savedLogin.id) ? escapeHtml(S.savedLogin.id) : "";
+  const prePw = (!reg && S.savedLogin && S.savedLogin.pw) ? escapeHtml(S.savedLogin.pw) : "";
+  return `<main style="padding-top:26px;text-align:center">
+  <div style="display:grid;place-items:center">${logo().replace('class="logo"','class="logo" style="width:96px;height:96px"')}</div>
+  <h1 style="margin:14px 0 4px;letter-spacing:1.2px">${BRAND} ${VERIFIED_TICK_SVG}</h1>
+  <p class="sub" style="margin:0 0 22px">${reg?"Pembeli wajib mendaftar akun dengan Gmail aktif sebelum masuk.":"Silakan masuk dengan akun terdaftar Anda."}</p>
+  <div class="card" style="text-align:left">
+   <div class="tabs">
+     <button class="${!reg?'on':''}" onclick="authTab='login';render()">Masuk</button>
+     <button class="${reg?'on':''}" onclick="authTab='daftar';render()">Daftar Akun</button>
+   </div>
+   ${reg?`<label>Username / Nama Lengkap *</label><input class="in" id="f_name" placeholder="Masukkan username atau nama">`:""}
+   <label>Alamat Gmail Terdaftar *</label>
+   <input class="in" id="f_id" type="email" placeholder="contoh: namaanda@gmail.com" value="${preId}">
+   <label>Kata Sandi *</label>
+   <input class="in" id="f_pw" type="password" placeholder="Minimal 6 karakter" value="${prePw}" onkeydown="if(event.key==='Enter')doAuth()">
+   ${reg?`<label>Ulangi Kata Sandi *</label><input class="in" id="f_pw2" type="password" placeholder="Ketik ulang kata sandi" onkeydown="if(event.key==='Enter')doAuth()">`:""}
+   <div id="err" style="color:#ff5c7c;font-size:13px;min-height:18px;margin-bottom:8px"></div>
+   <button class="btn" onclick="doAuth()">${reg?"Daftar & Masuk Sekarang":"Masuk ke Aplikasi"}</button>
+  </div></main>`;
+}
+
+function getRegisteredUsers(){
+  if(!Array.isArray(S.users)) S.users = [];
+  if(S.user && S.user.id && S.user.pw && !S.users.some(u=>u.id===S.user.id)){
+    S.users.push({name:S.user.name,id:S.user.id,pw:S.user.pw});
+  }
+  return S.users;
+}
+
+function isValidGmail(email){
+  return /^[a-zA-Z0-9._%+-]+@gmail\.com$/i.test(String(email || "").trim());
+}
+
+function doAuth(){
+  const reg = authTab === "daftar";
+  const id = $("#f_id").value.trim().toLowerCase();
+  const pw = $("#f_pw").value;
+  const err = $("#err");
+  const users = getRegisteredUsers();
+
+  if(!id) return err.textContent = "Wajib mengisi alamat Gmail Anda.";
+  if(!isValidGmail(id)) return err.textContent = "Gunakan alamat Gmail yang valid (akhiran @gmail.com).";
+  if(!pw) return err.textContent = "Isi kata sandi terlebih dahulu.";
+
+  if(reg){
+    const nm = $("#f_name").value.trim();
+    if(!nm) return err.textContent = "Isi username atau nama lengkap.";
+    if(pw.length < 6) return err.textContent = "Kata sandi minimal 6 karakter.";
+    if(pw !== $("#f_pw2").value) return err.textContent = "Ulangi kata sandi tidak cocok.";
+    if(users.some(u=>u.id.toLowerCase()===id)) return err.textContent = "Gmail ini sudah terdaftar. Silakan pindah ke tab Masuk.";
+    const newUser = {name:nm, id, pw};
+    users.push(newUser);
+    S.users = users;
+    S.user = newUser;
+    S.savedLogin = {id, pw};
+    save();
+    go("home");
+  } else {
+    if(users.length === 0){
+      return err.textContent = "Belum ada akun terdaftar! Silakan klik 'Daftar Akun' terlebih dahulu.";
+    }
+    const matched = users.find(u=>u.id.toLowerCase()===id && u.pw===pw);
+    if(!matched){
+      return err.textContent = "Gmail atau kata sandi salah! Pastikan Anda sudah mendaftar akun terlebih dahulu.";
+    }
+    S.user = matched;
+    S.savedLogin = {id:matched.id, pw:matched.pw};
+    save();
+    go("home");
+  }
+}
+
+function fmtCount(n){ return Number(n||0).toLocaleString("id-ID"); }
+
+
+/* ================= ULASAN PEMBELI ================= */
+const TESTI_BUYER_NAMES = [
+  "Ba***","Ra***","Di***","Fa***","An***","Re***","Zi***","Ar***","Ke***","Na***",
+  "Pu***","Sy***","Al***","Fi***","Ha***","Il***","Ma***","Ri***","Ta***","Yu***",
+  "De***","Ga***","He***","In***","Ja***","Lu***","Me***","No***","Ok***","Sa***"
+];
+
+const TESTI_PRODUCTS = [
+  { name: "Vermet Brasil", price: 85000 },
+  { name: "Vermet Indonesia", price: 75000 },
+  { name: "Vermet Swiss", price: 80000 },
+  { name: "Vermet Arab Saudi", price: 80000 },
+  { name: "Vermet UEA", price: 80000 },
+  { name: "Vermet Singapura", price: 75000 },
+  { name: "Vermet Jepang", price: 75000 },
+  { name: "Vermet Korea Selatan", price: 75000 },
+  { name: "Vermet Jerman", price: 75000 },
+  { name: "Vermet Prancis", price: 75000 },
+  { name: "Vermet Australia", price: 75000 },
+  { name: "Vermet Amerika Serikat", price: 70000 },
+  { name: "Vermet Inggris Raya", price: 70000 },
+  { name: "Vermet Kanada", price: 70000 },
+  { name: "Vermet Turki", price: 65000 },
+  { name: "Vermet Meksiko", price: 65000 },
+  { name: "Vermet Rusia", price: 65000 },
+  { name: "Vermet Kolombia", price: 60000 },
+  { name: "Vermet Malaysia", price: 55000 },
+  { name: "Vermet Filipina", price: 50000 },
+  { name: "Sewa WhatsApp Vermet 1 Minggu", price: 60000 },
+  { name: "Sewa WhatsApp Vermet 5 Minggu", price: 100000 },
+  { name: "Sewa WhatsApp Vermet 6 Minggu", price: 120000 }
+];
+
+const TESTI_CHATS_5 = [
+  "OTP sangat cepat sekali min makasih, baru masukin nomor langsung muncul kodenya!",
+  "Mantap min vermet Brasil 85rb langsung aktif tanpa kendala, sukses terus PT NOKOS.IDD!",
+  "Gokil sih hitungan detik OTP udah masuk SMS, recommended banget langganan di sini.",
+  "Awalnya ragu tapi ternyata amanah banget, bayar QRIS pas langsung dapet nomor & OTP kilat!",
+  "Pelayanan super cepet, nomor fresh aman buat bisnis. Makasih banyak min!",
+  "Udah order ke-4 kalinya di sini selalu puas, kode verifikasi langsung masuk gak pake nunggu lama.",
+  "Fast respon banget sistemnya, nomor langsung aktif dan centang biru aman jaya!",
+  "Harga sesuai kualitas, nomor luar negeri langsung tembus OTP dalam beberapa detik. Top!"
+];
+
+const TESTI_CHATS_4 = [
+  "OTP masuknya cepet min makasih, tadi sempet nunggu sekitar 1 menitan tapi langsung aman.",
+  "Nomor berhasil aktif dan bisa dipake lancar, makasih min next order lagi.",
+  "Mantap min transaksi QRIS gampang, nomor langsung kebuka dan OTP valid.",
+  "Bagus pelayanannya min, nomor aman dipake chat harian gak kena limit."
+];
+
+function formatElapsedAgo(totalMins){
+  const m = Math.max(1, Math.floor(Number(totalMins) || 1));
+  if(m < 60) return `${m} menit lalu`;
+  const hrs = Math.floor(m / 60);
+  const remMins = m % 60;
+  return remMins > 0 ? `${hrs} jam ${remMins} menit lalu` : `${hrs} jam lalu`;
+}
+
+function seededPick(arr, seed){
+  const idx = Math.abs(Math.imul(seed, 2654435761)) % arr.length;
+  return arr[idx];
+}
+
+function buildTestiItem(seed, isNewest){
+  if(seed === 0){
+    return {
+      user: "Ba***",
+      product: "Vermet Brasil",
+      price: 85000,
+      stars: 5,
+      chat: "OTP sangat cepat sekali min makasih, baru masukkan nomor langsung masuk kodenya!",
+      timeAgo: "Baru saja",
+      isNewest: !!isNewest
+    };
+  }
+  const user = seededPick(TESTI_BUYER_NAMES, seed + 11);
+  const prod = seededPick(TESTI_PRODUCTS, seed * 3 + 7);
+  const stars = (seed % 4 === 2) ? 4 : 5;
+  const chat = stars === 5
+    ? seededPick(TESTI_CHATS_5, seed * 5 + 3)
+    : seededPick(TESTI_CHATS_4, seed * 5 + 9);
+  const totalMins = seed === 1 ? 2 : (seed * 4 + 1);
+  const minsAgo = formatElapsedAgo(totalMins);
+  return {
+    user,
+    product: prod.name,
+    price: prod.price,
+    stars,
+    chat,
+    timeAgo: minsAgo,
+    isNewest: !!isNewest
+  };
+}
+
+let lastRenderedTestiOrderCount = null;
+let testiShowLimit = 12;
+
+function loadMoreTesti(){
+  testiShowLimit += 10;
+  const feedEl = $("#testi_feed_list");
+  if(feedEl) feedEl.innerHTML = renderTestiCardsHtml(false);
+}
+
+function getDynamicTestimonials(){
+  const maxItems = Math.min(60, testiShowLimit);
+  const items = [];
+
+  // 1. Pesanan aktif milik pembeli saat ini tampil di urutan paling atas
+  const activeOrders = (S.orders || []).filter(o => o && o.status === "active");
+  activeOrders.slice(0, 5).forEach((o, i) => {
+    const rawName = (S.user && S.user.name) ? S.user.name.trim() : "Us";
+    const masked = (rawName.slice(0, 2) || "Us") + "***";
+    const prodLabel = o.c && o.svc === "WhatsApp Vermet" ? `Vermet ${o.c}` : (o.pkgTitle || o.svc);
+    items.push({
+      user: masked,
+      product: prodLabel,
+      price: o.price,
+      stars: 5,
+      chat: "OTP sangat cepat sekali min makasih, pembayaran QRIS langsung terverifikasi!",
+      timeAgo: "Baru saja",
+      isNewest: i === 0
+    });
+  });
+
+  // 2. Ulasan unggulan "Ba*** membeli Vermet Brasil 85.000"
+  if(items.length < maxItems){
+    items.push(buildTestiItem(0, false));
+  }
+
+  // 3. Daftar ulasan pembeli tetap (tidak bertambah otomatis mengikuti Total Order)
+  let baseFill = 1;
+  while(items.length < maxItems){
+    items.push(buildTestiItem(100 + baseFill, false));
+    baseFill++;
+  }
+
+  return {
+    items,
+    totalReviewCount: items.length,
+    avgRating: "4.9"
+  };
+}
+
+function renderStarsHtml(stars){
+  const s = stars === 4 ? 4 : 5;
+  return "★".repeat(s) + (s < 5 ? `<span style="opacity:.35">★</span>` : "");
+}
+
+function renderTestiCardsHtml(animateNew){
+  const data = getDynamicTestimonials();
+  return data.items.map((it, idx) => {
+    const initials = it.user.replace(/\*/g, "").slice(0, 2).toUpperCase() || "US";
+    const popCls = (animateNew && idx === 0) ? " pop-in" : "";
+    return `<div class="testi-card${popCls}">
+      <div class="testi-top">
+        <div class="testi-av">${escapeHtml(initials)}</div>
+        <div class="grow">
+          <div class="nm" style="font-size:13.5px">${escapeHtml(it.user)} <span style="font-size:11px;font-weight:700;color:#86efac">✓ Pembeli Terverifikasi</span></div>
+          <div class="sub" style="font-size:11.5px">${escapeHtml(it.timeAgo)}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="testi-stars">${renderStarsHtml(it.stars)}</div>
+          <div style="font-size:10.5px;font-weight:800;color:#fde047">${it.stars}.0 / 5.0</div>
+        </div>
+      </div>
+      <div class="testi-buy-pill">🛒 Berhasil membeli ${escapeHtml(it.product)} · ${rp(it.price)}</div>
+      <div class="testi-bubble">“${escapeHtml(it.chat)}”</div>
+    </div>`;
+  }).join("");
+}
+
+function testiSectionHtml(){
+  const data = getDynamicTestimonials();
+  lastRenderedTestiOrderCount = `${(S.orders||[]).filter(o=>o&&o.status==="active").length}`;
+  return `<div class="testi-section">
+    <div class="dash-head" style="margin-top:16px">
+      <h3 class="dash-title">Ulasan Pembeli</h3>
+    </div>
+    <div class="testi-summary">
+      <div>
+        <div style="display:flex;align-items:baseline;gap:8px">
+          <span class="testi-score" id="testi_avg_score">${data.avgRating}</span>
+          <span class="testi-stars">★★★★★</span>
+        </div>
+        <div class="sub" style="margin-top:4px;color:#fecaca">Rating 4–5 Bintang · <b id="testi_total_reviews">${fmtCount(data.totalReviewCount)}</b> ulasan pembeli</div>
+      </div>
+      <span class="badge" style="color:#fde047;border-color:rgba(250,204,21,.45);background:rgba(250,204,21,.14);margin:0">TERVERIFIKASI</span>
+    </div>
+    <div class="testi-feed" id="testi_feed_list">
+      ${renderTestiCardsHtml(false)}
+    </div>
+    <button class="btn sec" style="margin-top:9px;padding:11px;font-size:13px" onclick="loadMoreTesti()">Muat Lebih Banyak Ulasan Pembeli ▾</button>
+  </div>`;
+}
+
+function homeView(){
+  const { totalOrder, totalUser } = getLiveCounters();
+  return `${header()}<main>
+  <div class="brand-banner">
+    <img class="dash-logo-spin" src="${LOGO_FILE}" alt="${BRAND} Logo" onerror="this.style.display='none'">
+    <div class="brand-banner-cap">
+      <div>
+        <div class="nm">${BRAND} ${VERIFIED_TICK_SVG}</div>
+        <div class="sub">Nomor WhatsApp siap pakai · Bayar QRIS & OTP Super Instan</div>
+      </div>
+      <span class="badge" style="color:#fecaca;border-color:rgba(239,68,68,.5);background:rgba(239,68,68,.2)">QRIS</span>
+    </div>
+  </div>
+
+  <div class="promo-strip">
+    <div class="promo-art">${SUPER_INSTAN_POSTER}</div>
+    <div class="grow">
+      <div class="promo-tag">⚡ KODE SUPER INSTAN</div>
+      <div class="nm" style="font-size:15px">Aktivasi OTP Otomatis & Cepat</div>
+      <div class="sub" style="margin-top:3px">Bayar pas ke <b>${VALID_RECEIVER}</b>, nomor langsung diberikan & aktif.</div>
+    </div>
+  </div>
+
+  <div class="dash-head">
+    <h3 class="dash-title">Dashboard Live</h3>
+    <span class="live-pill"><span class="live-dot"></span>REALTIME</span>
+  </div>
+  <div class="dash-grid">
+    <div class="dash-box">
+      <div class="dash-chip"><span>🧾</span><span>Total Order</span></div>
+      <div class="dash-num" id="dash_total_order">${fmtCount(totalOrder)}</div>
+    </div>
+    <div class="dash-box">
+      <div class="dash-chip"><span>👤</span><span>Total User</span></div>
+      <div class="dash-num" id="dash_total_user">${fmtCount(totalUser)}</div>
+    </div>
+  </div>
+
+  ${testiSectionHtml()}
+
+  <h3 style="margin:14px 0 10px">Pilih Layanan</h3>
+  ${Object.entries(SERVICES).map(([k,s])=>svcCard(k,s)).join("")}
+  ${unbanCard()}
+  <button class="btn" style="margin-top:8px" onclick="go('layanan')">Ambil Nomor Sekarang</button>
+  </main>`;
+}
+
+function unbanCard(){
+  return `<div class="card row" style="cursor:pointer;border-color:rgba(34,197,94,.42)" onclick="openUnbanModal()">
+    <div class="ic wa">${WA_ICON_SVG}</div>
+    <div class="grow">
+      <div class="badge" style="background:rgba(34,197,94,.16);color:#86efac;border-color:rgba(34,197,94,.38)">UNBAN PRO</div>
+      <div class="nm">WhatsApp Unban</div>
+      <div class="sub">Pemulihan nomor terblokir · bayar pas ${rp(UNBAN_PRICE)}</div>
+    </div>
+    <div class="chev" style="color:#22c55e">›</div>
+  </div>`;
+}
+
+function getServiceMinPrice(s){
+  if(s.mode === "gacha") return Number(s.price || 30000);
+  if(s.mode === "packages" && Array.isArray(s.packages)){
+    return Math.min(...s.packages.map(p => p.price));
+  }
+  return Math.min(...Object.values(s.prices));
+}
+
+function svcCard(k,s){
+  const min = getServiceMinPrice(s);
+  const svcIcon = k === "badak" ? RHINO_ICON_SVG : WA_ICON_SVG;
+  const badgeText = s.badge || (s.verified ? "META VERIFIED" : "");
+  const subText = s.mode === "gacha"
+    ? `${s.desc} · ${rp(min)}`
+    : (s.mode === "packages"
+      ? `${s.desc} · mulai ${rp(min)}`
+      : `${Object.keys(s.prices).length} negara · mulai ${rp(min)}`);
+  return `<div class="card row" style="cursor:pointer" onclick="openSvc('${k}')">
+  <div class="ic ${s.cls}">${svcIcon}</div>
+  <div class="grow">
+    ${badgeText?`<div class="badge">${badgeText}</div>`:''}
+    <div class="nm">${s.name} ${s.verified?VERIFIED_TICK_SVG:''}</div>
+    <div class="sub">${subText}</div>
+  </div>
+  <div class="chev">›</div>
+</div>`;
+}
+
+function layananView(){
+  return `${header("Layanan")}<main>
+  <div class="promo-strip">
+    <div class="promo-art">${SUPER_INSTAN_POSTER}</div>
+    <div class="grow">
+      <div class="promo-tag">⚡ KODE SUPER INSTAN</div>
+      <div class="nm" style="font-size:14.5px">Pembayaran QRIS Praktis</div>
+      <div class="sub" style="margin-top:3px">Pilih paket <b>SEWA WHATSAPP VERMET</b> (bayar dulu lalu dapat nomor) atau nomor negara.</div>
+    </div>
+  </div>
+  ${Object.entries(SERVICES).map(([k,s])=>svcCard(k,s)).join("")}
+  ${unbanCard()}
+  </main>`;
+}
+
+function openSvc(k){
+  svc = k;
+  pick = null;
+  q = "";
+  if(k && SERVICES[k] && SERVICES[k].mode === "gacha"){
+    checkout();
+    return;
+  }
+  go("negara");
+}
+
+function isPackageMode(){
+  return !!(svc && SERVICES[svc] && SERVICES[svc].mode === "packages");
+}
+
+function getFilteredItems(){
+  const s = SERVICES[svc];
+  const kw = q.trim().toLowerCase();
+  if(s.mode === "packages"){
+    return (s.packages || []).filter(p =>
+      !kw ||
+      p.title.toLowerCase().includes(kw) ||
+      p.duration.toLowerCase().includes(kw) ||
+      p.limitText.toLowerCase().includes(kw) ||
+      rp(p.price).toLowerCase().includes(kw)
+    );
+  }
+  return Object.entries(s.prices).filter(([c]) =>
+    COUNTRIES[c][0].toLowerCase().includes(kw) || c.toLowerCase().includes(kw)
+  );
+}
+
+function negaraView(){
+  const s = SERVICES[svc];
+  const pkgMode = s.mode === "packages";
+  const pageTitle = pkgMode ? "SEWA WHATSAPP VERMET" : s.name;
+  const introText = pkgMode
+    ? "Pilih paket <b>SEWA WHATSAPP VERMET</b>, lanjutkan pembayaran QRIS terlebih dahulu, lalu nomor akan diberikan setelah terverifikasi."
+    : `Pilih negara untuk layanan <b>${s.name}</b>.`;
+  const searchPlaceholder = pkgMode ? "🔍 Cari durasi atau limit chat..." : "🔍 Cari negara...";
+
+  return `${header(pageTitle,"layanan")}<main>
+  <p class="sub" style="text-align:center;margin-top:0">${introText}</p>
+  <input class="in" id="q" placeholder="${searchPlaceholder}" value="${escapeHtml(q)}" oninput="q=this.value;renderList()">
+  <div id="list">${listHTML(getFilteredItems())}</div></main>
+  <div class="sticky-cta"><button class="btn" id="go" ${pick?"":"disabled"} onclick="checkout()">Lanjutkan ke QRIS</button></div>`;
+}
+
+function listHTML(list){
+  const s = SERVICES[svc];
+  if(s.mode === "packages"){
+    return list.map(p => {
+      const isVermetPkg = p.title.toUpperCase().includes("VERMET");
+      return `<div class="card row ctry ${pick===p.id?'sel':''}" onclick="choose('${p.id}')">
+        <div class="cc pkg-circle" style="background:linear-gradient(135deg,#25d366,#128c7e);border-color:rgba(255,255,255,.22)">${WA_ICON_SVG}</div>
+        <div class="grow">
+          <div class="nm">${escapeHtml(p.title)} ${isVermetPkg ? VERIFIED_TICK_SVG : ''}</div>
+          <div class="pkg-meta">
+            <span class="pkg-pill">📆 ${escapeHtml(p.duration)}</span>
+            <span class="pkg-pill">📩 ${escapeHtml(p.limitText)}</span>
+          </div>
+        </div>
+        <div class="price">${rp(p.price)}</div>
+        <div class="rad"></div>
+      </div>`;
+    }).join("") || '<div class="empty">Paket tidak ditemukan.</div>';
+  }
+
+  return list.map(([c,p])=>`<div class="card row ctry ${pick===c?'sel':''}" onclick="choose('${c}')">
+  <div class="cc">${c}</div><div class="grow"><div class="nm">${COUNTRIES[c][0]}</div><div class="sub">${COUNTRIES[c][1]}</div></div>
+  <div class="price">${rp(p)}</div><div class="rad"></div></div>`).join("")||'<div class="empty">Negara tidak ditemukan.</div>';
+}
+
+function renderList(){
+  $("#list").innerHTML = listHTML(getFilteredItems());
+}
+
+function choose(c){ pick = c; renderList(); $("#go").disabled = false; }
+
+function getQrRemaining(){
+  if(!activeCheckout) return 0;
+  return Math.max(0, Math.ceil((activeCheckout.expiresAt - Date.now()) / 1000));
+}
+
+function pad2(n){ return String(n).padStart(2,"0"); }
+function formatHHMM(dateObj){
+  return `${pad2(dateObj.getHours())}:${pad2(dateObj.getMinutes())}`;
+}
+
+function generateAssignedNumber(countryCode){
+  const code = countryCode && COUNTRIES[countryCode] ? countryCode : "ID";
+  return COUNTRIES[code][1].replace(/X/g,()=>Math.floor(Math.random()*10));
+}
+
+function checkout(){
+  const activeSvc = svc && SERVICES[svc] ? svc : "gacha";
+  const s = SERVICES[activeSvc];
+  const nowDate = new Date();
+
+  if(s.mode === "gacha"){
+    activeCheckout = {
+      id:"GCH-"+Date.now().toString().slice(-6),
+      mode:"gacha",
+      svc:s.name,
+      c:"Rolling Gacha Hadiah Nokos",
+      price:Number(s.price || 30000),
+      num:"ROLLING GACHA",
+      createdAtMs:nowDate.getTime(),
+      orderTimeStr:formatHHMM(nowDate),
+      t:nowDate.toLocaleString("id-ID"),
+      expiresAt:nowDate.getTime() + QR_EXPIRE_SECONDS * 1000,
+      proofDataUrl:null,
+      proofName:"",
+      proofValid:false,
+      detectMsg:""
+    };
+    renderCheckoutModal();
+    return;
+  }
+
+  if(s.mode === "packages"){
+    const pkgList = s.packages || SEWA_VERMET_PACKAGES;
+    const chosenPkg = pkgList.find(p => p.id === pick) || pkgList[0];
+    activeCheckout = {
+      id:"ORD-"+Date.now().toString().slice(-6),
+      mode:"packages",
+      svc:s.name,
+      pkgTitle:chosenPkg.title,
+      pkgDuration:chosenPkg.duration,
+      pkgLimit:chosenPkg.limitText,
+      c:`${chosenPkg.title} · ${chosenPkg.duration} · ${chosenPkg.limitText}`,
+      price:chosenPkg.price,
+      num:generateAssignedNumber("ID"),
+      createdAtMs:nowDate.getTime(),
+      orderTimeStr:formatHHMM(nowDate),
+      t:nowDate.toLocaleString("id-ID"),
+      expiresAt:nowDate.getTime() + QR_EXPIRE_SECONDS * 1000,
+      proofDataUrl:null,
+      proofName:"",
+      proofValid:false,
+      detectMsg:""
+    };
+    renderCheckoutModal();
+    return;
+  }
+
+  const activePick = pick && s.prices[pick] ? pick : "ID";
+  const price = s.prices[activePick];
+  activeCheckout = {
+    id:"ORD-"+Date.now().toString().slice(-6),
+    mode:"country",
+    svc:s.name,
+    c:COUNTRIES[activePick][0],
+    price:price,
+    num:generateAssignedNumber(activePick),
+    createdAtMs:nowDate.getTime(),
+    orderTimeStr:formatHHMM(nowDate),
+    t:nowDate.toLocaleString("id-ID"),
+    expiresAt:nowDate.getTime() + QR_EXPIRE_SECONDS * 1000,
+    proofDataUrl:null,
+    proofName:"",
+    proofValid:false,
+    detectMsg:""
+  };
+  renderCheckoutModal();
+}
+
+/* Ekstraksi nominal rupiah dari teks OCR bukti pembayaran */
+function extractAmountsFromText(rawText){
+  const results = [];
+  const lines = String(rawText || "").split(/\r?\n/);
+  for(const line of lines){
+    const lower = line.toLowerCase();
+    const hasCurrencyCue = /rp|idr|total\s*bayar|nominal|jumlah|bayar/.test(lower);
+    const regex = /(?:rp\.?\s*)?([0-9]{1,3}(?:[.,][0-9]{3})+|[0-9]{4,9})(?:[.,]00)?/gi;
+    let match;
+    while((match = regex.exec(line)) !== null){
+      const digitsOnly = match[1].replace(/[.,]/g, "");
+      const val = parseInt(digitsOnly, 10);
+      if(!isNaN(val) && val >= 1000){
+        results.push({ value: val, weighted: hasCurrencyCue || /rp/i.test(match[0]) });
+      }
+    }
+  }
+  return results;
+}
+
+/* Verifikasi ketat: nama penerima wajib sama persis PT_NOKOS.IDD, Sembako DAN nominal wajib pas */
+async function verifyPaymentProof(file, dataUrl, expectedPrice){
+  const targetAmount = Number(expectedPrice || 0);
+  try{
+    if(window.Tesseract && typeof window.Tesseract.recognize === "function" && dataUrl){
+      const ocrPromise = window.Tesseract.recognize(dataUrl, "eng");
+      const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error("OCR timeout")), 18000));
+      const res = await Promise.race([ocrPromise, timeoutPromise]);
+      const rawText = String((res && res.data && res.data.text) || "");
+      const lowerText = rawText.toLowerCase();
+      const normText = lowerText.replace(/\s+/g, " ").trim();
+      const compactText = normText.replace(/[^a-z0-9_.,]/g, "");
+
+      const nameMatched =
+        VALID_MERCHANT_LABELS.some(lbl => normText.includes(lbl)) ||
+        compactText.includes("pt_nokos.idd,sembako") ||
+        compactText.includes("pt_nokos.iddsembako") ||
+        (lowerText.includes("pt_nokos.idd") && lowerText.includes("sembako"));
+
+      const amounts = extractAmountsFromText(rawText);
+      const weightedAmounts = amounts.filter(a => a.weighted);
+      const candidates = weightedAmounts.length ? weightedAmounts : amounts;
+      const foundExact = candidates.some(a => a.value === targetAmount);
+
+      if(!nameMatched && !foundExact){
+        return {
+          ok: false,
+          msg: `❌ Nama penerima harus "${VALID_RECEIVER}" dan nominal harus pas ${rp(targetAmount)} (tidak boleh kurang/lebih).`
+        };
+      }
+      if(!nameMatched){
+        return {
+          ok: false,
+          msg: `❌ Nama penerima pada bukti pembayaran tidak sama! Harus "${VALID_RECEIVER}".`
+        };
+      }
+      if(!foundExact){
+        const detectedVals = candidates.map(a => rp(a.value)).filter((v,i,arr)=>arr.indexOf(v)===i);
+        const infoNominal = detectedVals.length ? ` Terbaca: ${detectedVals.join(", ")}.` : "";
+        return {
+          ok: false,
+          msg: `❌ Nominal pembayaran tidak pas! Harus tepat ${rp(targetAmount)} (tidak boleh kurang atau lebih).${infoNominal}`
+        };
+      }
+
+      return {
+        ok: true,
+        msg: `✅ Tervalidasi: ${VALID_RECEIVER} · Nominal pas ${rp(targetAmount)}`
+      };
+    }
+  }catch(e){
+    return {
+      ok: false,
+      msg: `⚠️ Gagal membaca bukti pembayaran secara otomatis. Pastikan gambar jelas, nama "${VALID_RECEIVER}", dan nominal pas ${rp(targetAmount)}.`
+    };
+  }
+  return {
+    ok: false,
+    msg: `❌ Bukti pembayaran belum tervalidasi. Pastikan nama "${VALID_RECEIVER}" dan nominal pas ${rp(targetAmount)}.`
+  };
+}
+
+function handleProofUpload(input){
+  if(!activeCheckout || !input.files || !input.files[0]) return;
+  const file = input.files[0];
+  const reader = new FileReader();
+  reader.onload = async e => {
+    if(!activeCheckout) return;
+    activeCheckout.proofDataUrl = e.target.result;
+    activeCheckout.proofName = file.name;
+    activeCheckout.proofValid = false;
+    activeCheckout.detectMsg = `⏳ Memeriksa nama "${VALID_RECEIVER}" dan nominal pas ${rp(activeCheckout.price)}...`;
+    renderCheckoutModal();
+    const det = await verifyPaymentProof(file, e.target.result, activeCheckout.price);
+    if(!activeCheckout) return;
+    activeCheckout.proofValid = det.ok;
+    activeCheckout.detectMsg = det.msg;
+    renderCheckoutModal();
+  };
+  reader.readAsDataURL(file);
+}
+
+function renderCheckoutModal(){
+  if(!activeCheckout) return;
+  const rem = getQrRemaining();
+  const expired = rem <= 0;
+  const hasProof = !!activeCheckout.proofDataUrl;
+  const isValidProof = hasProof && !!activeCheckout.proofValid;
+  const ready = !expired && isValidProof;
+
+  modal(`
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+    <h3 style="margin:0">Pembayaran QRIS Dulu</h3>
+    <span class="qris-badge">⚡ NOMINAL HARUS PAS</span>
+  </div>
+  <div class="sub" style="margin-top:4px">${escapeHtml(activeCheckout.svc)} · ${escapeHtml(activeCheckout.c)} · Order pukul <b>${activeCheckout.orderTimeStr}</b></div>
+  <div style="font-size:30px;font-weight:900;margin:8px 0;color:#fff">${rp(activeCheckout.price)}</div>
+  <div class="note" style="color:#fecaca;margin-bottom:8px">Selesaikan pembayaran ke <b>${VALID_RECEIVER}</b> dengan nominal pas <b>${rp(activeCheckout.price)}</b> terlebih dahulu, lalu nomor akan diberikan setelah terverifikasi.</div>
+
+  <div class="timer-box">
+    <div class="sub">Batas waktu pembayaran & verifikasi (10 menit):</div>
+    <div id="qr_timer" class="timer-val ${expired?'fail':rem<=60?'warn':''}">${expired?"00:00 (Kadaluwarsa)":fmtDur(rem)}</div>
+  </div>
+
+  <div class="qr-wrap">
+    <div class="qrbox">
+      <img src="${QR_FILE}" alt="QRIS Pembayaran" onerror="this.outerHTML='<div class=qrph>QRIS gagal dimuat.<br>Periksa koneksi internet.</div>'">
+    </div>
+    <div class="qr-foot">SCAN QRIS · GOPAY · DANA · OVO · SHOPEEPAY · BANK</div>
+  </div>
+
+  <div class="upload-box ${isValidProof?'has-file':'unpaid'}" onclick="document.getElementById('proof_input').click()">
+    <input type="file" id="proof_input" accept="image/*" style="display:none" onchange="handleProofUpload(this)">
+    ${hasProof
+      ? `<div class="nm" style="color:${isValidProof?'var(--ok)':'#ff5c7c'};justify-content:center">${isValidProof?'✅ Bukti Pembayaran Valid':'❌ Bukti Pembayaran Tidak Sesuai'}</div>
+         <div class="sub" style="margin-top:2px">${escapeHtml(activeCheckout.proofName)} (ketuk untuk ganti)</div>
+         <div class="note" style="color:${isValidProof?'#86efac':'#fca5a5'};margin-top:4px">${escapeHtml(activeCheckout.detectMsg)}</div>
+         <img class="proof-preview" src="${activeCheckout.proofDataUrl}" alt="Bukti Pembayaran">`
+      : `<div class="nm" style="color:var(--warn);justify-content:center">📎 Unggah Foto / Screenshot Bukti Pembayaran</div>
+         <div class="sub" style="margin-top:4px">GoPay, QRIS, DANA, OVO & Bank · Tujuan: <b>${VALID_RECEIVER}</b> · Nominal pas <b>${rp(activeCheckout.price)}</b></div>`
+    }
+  </div>
+
+  <div id="unpaid_notice" class="warn-banner" style="${isValidProof?'display:none':''}">${hasProof ? escapeHtml(activeCheckout.detectMsg) : `⚠️ Unggah bukti pembayaran ke ${VALID_RECEIVER} dengan nominal pas ${rp(activeCheckout.price)} untuk mendapatkan nomor`}</div>
+
+  <ol class="steps">${GUIDE.map((g,i)=>`<li>${i==0?"<b>"+g+"</b>":g}</li>`).join("")}</ol>
+  <button class="btn" id="btn_paid" ${ready?"":"disabled"} onclick="paid()">Verifikasi Pembayaran & Berikan Nomor</button>
+  <button class="btn sec" style="margin-top:8px" onclick="cancelCheckout()">Batal</button>`);
+}
+
+function escapeHtml(str){
+  return String(str || "").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function cancelCheckout(){
+  if(activeCheckout){
+    recordFailedPurchase(activeCheckout, "Pesanan dibatalkan · Anda belum menyelesaikan pembayaran");
+  }
+  activeCheckout = null;
+  closeModal();
+}
+
+function recordFailedPurchase(item, reason){
+  const existingIdx = S.orders.findIndex(x=>x.id===item.id);
+  const failedOrder = {
+    id:item.id,
+    svc:item.svc,
+    c:item.c,
+    price:item.price,
+    num:"-",
+    t:item.t || new Date().toLocaleString("id-ID"),
+    status:"failed",
+    statusLabel:"Gagal membeli",
+    reason:reason || "Bukti pembayaran tidak valid"
+  };
+  if(existingIdx >= 0) S.orders[existingIdx] = failedOrder;
+  else S.orders.unshift(failedOrder);
+  save();
+}
+
+function paid(){
+  if(!activeCheckout) return;
+  const notice = $("#unpaid_notice");
+  if(!activeCheckout.proofDataUrl || !activeCheckout.proofValid){
+    if(notice){
+      notice.style.display="block";
+      notice.textContent=`⚠️ Bukti pembayaran wajib ke ${VALID_RECEIVER} dengan nominal pas ${rp(activeCheckout.price)}!`;
+    }
+    return;
+  }
+  const rem = getQrRemaining();
+  if(rem <= 0){
+    recordFailedPurchase(activeCheckout,"Waktu QRIS 10 menit habis");
+    activeCheckout = null;
+    closeModal();
+    view = "riwayat";
+    render();
+    return;
+  }
+
+  const now = Date.now();
+  const revealDelaySec = Math.floor(35 + Math.random() * (540 - 35 + 1));
+  const o = {
+    id:activeCheckout.id,
+    mode:activeCheckout.mode || "country",
+    svc:activeCheckout.svc,
+    pkgTitle:activeCheckout.pkgTitle || "",
+    pkgDuration:activeCheckout.pkgDuration || "",
+    pkgLimit:activeCheckout.pkgLimit || "",
+    c:activeCheckout.c,
+    price:activeCheckout.price,
+    num:activeCheckout.num,
+    t:new Date().toLocaleString("id-ID"),
+    status:"active",
+    statusLabel:"AKTIF",
+    proofDataUrl:activeCheckout.proofDataUrl,
+    proofName:activeCheckout.proofName,
+    proofTime:activeCheckout.orderTimeStr,
+    otpCode:null,
+    otpRevealAt:now + revealDelaySec * 1000,
+    otpDeadline:now + OTP_WAIT_SECONDS * 1000
+  };
+  S.orders.unshift(o);
+  activeCheckout = null;
+  save();
+  closeModal();
+  if(o.mode === "gacha"){
+    view = "riwayat";
+    render();
+    openGachaRollingModal(o.id);
+    return;
+  }
+  view = "riwayat";
+  render();
+  showOrder(o.id);
+}
+
+function getOtpElapsed(o){
+  if(!o.otpDeadline) return 0;
+  const start = o.otpDeadline - OTP_WAIT_SECONDS * 1000;
+  return Math.max(0, Math.floor((Date.now() - start) / 1000));
+}
+
+function getOtpRemaining(o){
+  if(!o.otpDeadline) return 0;
+  return Math.max(0, Math.ceil((o.otpDeadline - Date.now()) / 1000));
+}
+
+function generateRandomOtp(){
+  const used = new Set(
+    (S.orders || [])
+      .map(o => String(o.otpCode || "").trim())
+      .filter(Boolean)
+  );
+  let code = "";
+  let tries = 0;
+  do {
+    const a = String(Math.floor(100 + Math.random() * 900));
+    const b = String(Math.floor(100 + Math.random() * 900));
+    code = `${a}-${b}`;
+    tries++;
+  } while (used.has(code) && tries < 5000);
+  return code;
+}
+
+function shouldRevealOtpNow(o){
+  if(!o || o.status !== "active" || o.otpCode) return false;
+  const now = Date.now();
+  if(o.otpRevealAt && now >= o.otpRevealAt) return true;
+  if(o.otpDeadline && now >= o.otpDeadline) return true;
+  return false;
+}
+
+
+const GACHA_ROLL_ITEMS = [
+  { tag: "HADIAH UTAMA", title: "WhatsApp Vermet", sub: "Paket nomor WhatsApp Vermet" },
+  { tag: "NOKOS LUAR", title: "Nokos Luar Negeri", sub: "Nomor virtual negara luar" },
+  { tag: "BONUS SALDO", title: "Uang Rp50.000", sub: "Hadiah bonus saldo Rp50.000" },
+  { tag: "SEWA 1 BULAN", title: "Nokos Gratis Sewa 1 Bulan", sub: "Gratis sewa nokos 1 bulan penuh" },
+  { tag: "ZONK", title: "ZONK", sub: "Belum beruntung · coba putar lagi" }
+];
+
+let gachaAnimFrame = null;
+let gachaRollingOrderId = null;
+
+function openGachaRollingModal(orderId){
+  const o = S.orders.find(x => x.id === orderId);
+  if(!o) return;
+  if(gachaAnimFrame){
+    cancelAnimationFrame(gachaAnimFrame);
+    gachaAnimFrame = null;
+  }
+  gachaRollingOrderId = orderId;
+
+  if(o.gachaResult === "ZONK"){
+    showOrder(orderId);
+    return;
+  }
+
+  const repeatCount = 8;
+  const reelSequence = [];
+  for(let r = 0; r < repeatCount; r++){
+    for(let i = 0; i < GACHA_ROLL_ITEMS.length; i++){
+      reelSequence.push(GACHA_ROLL_ITEMS[i]);
+    }
+  }
+  const finalZonkIndex = (repeatCount - 1) * GACHA_ROLL_ITEMS.length + 4;
+  reelSequence[finalZonkIndex] = { tag: "ZONK", title: "ZONK", sub: "Arah rolling berhenti di ZONK" };
+
+  modal(`
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <h3 style="margin:0">🎰 Rolling Gacha Nokos</h3>
+      <span class="qris-badge">BAYAR VALID · ROLLING</span>
+    </div>
+    <div class="sub" style="margin-top:4px">Pesanan ${escapeHtml(o.id)} · Pembayaran QRIS ${rp(o.price)} terverifikasi</div>
+
+    <div class="gacha-stage">
+      <div class="gacha-pointer">▼</div>
+      <div class="gacha-reel">
+        <div class="gacha-center-line"></div>
+        <div class="gacha-strip" id="gacha_strip_track">
+          ${reelSequence.map((it, idx) => `
+            <div class="gacha-tile" data-idx="${idx}">
+              <span class="gacha-tile-title">${escapeHtml(it.title)}</span>
+              <span class="gacha-tile-tag">${escapeHtml(it.tag)}</span>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+
+      <div class="gacha-pills">
+        <div class="gacha-mini">✓ WhatsApp Vermet</div>
+        <div class="gacha-mini">✓ Nokos Luar</div>
+        <div class="gacha-mini">✓ Uang Rp50.000</div>
+        <div class="gacha-mini">✓ Nokos Gratis Sewa 1 Bulan</div>
+      </div>
+    </div>
+
+    <div class="note" style="text-align:center" id="gacha_roll_status">Rolling sedang berjalan menuju hasil...</div>
+  `);
+
+  const tileHeight = 56;
+  const targetOffset = finalZonkIndex * tileHeight;
+  const durationMs = 3400;
+  const startTime = performance.now();
+
+  function tick(now){
+    const elapsed = Math.max(0, now - startTime);
+    const t = Math.min(1, elapsed / durationMs);
+    const eased = 1 - Math.pow(1 - t, 3.3);
+    const currentY = eased * targetOffset;
+    const stripEl = $("#gacha_strip_track");
+    if(stripEl){
+      stripEl.style.transform = `translate3d(0, ${(-currentY).toFixed(2)}px, 0)`;
+    }
+
+    if(t < 1){
+      gachaAnimFrame = requestAnimationFrame(tick);
+    } else {
+      gachaAnimFrame = null;
+      const target = S.orders.find(x => x.id === gachaRollingOrderId);
+      if(target){
+        target.gachaResult = "ZONK";
+        target.c = "Hasil Gacha: ZONK";
+        target.num = "ZONK";
+        target.statusLabel = "ZONK";
+        save();
+      }
+      const stEl = $("#gacha_roll_status");
+      if(stEl){
+        stEl.innerHTML = `<div style="color:#ff5c7c;font-weight:900;font-size:16px;margin-bottom:8px">HASIL AKHIR: ZONK</div><button class="btn" onclick="showOrder('${orderId}')">Lihat Detail Hasil</button>`;
+      }
+      if(view === "riwayat") render();
+    }
+  }
+
+  gachaAnimFrame = requestAnimationFrame(tick);
+}
+
+function showOrder(id){
+  const o = S.orders.find(x=>x.id===id);
+  if(!o) return;
+  if(o.mode === "gacha" && o.gachaResult === "ZONK"){
+    modal(`<span class="tag fail">HASIL GACHA · ZONK</span>
+    <h3 style="margin:8px 0 2px">Pesanan ${o.id}</h3>
+    <div class="sub">${escapeHtml(o.svc)} · ${rp(o.price)} · ${escapeHtml(o.t)}</div>
+    <div class="card" style="margin-top:12px;text-align:center">
+      <div style="font-size:28px;font-weight:900;color:#ff5c7c;letter-spacing:2px">ZONK</div>
+      <div class="note" style="margin-top:6px">Hasil rolling gacha mengarah ke <b>ZONK</b>. Hadiah pool meliputi WhatsApp Vermet, Nokos Luar, Uang Rp50.000, dan Nokos Gratis Sewa 1 Bulan.</div>
+      <button class="btn sec" style="margin-top:12px" onclick="openGachaRollingModal('${o.id}')">Putar Ulang Animasi Rolling</button>
+    </div>
+    <button class="btn" onclick="closeModal()">Tutup</button>`);
+    activeOrderModalId = id;
+    return;
+  }
+  if(o.status==="failed"){
+    modal(`<span class="tag fail">Gagal membeli</span><h3 style="margin:8px 0 2px">Pesanan ${o.id}</h3><div class="sub">${escapeHtml(o.svc)} · ${escapeHtml(o.c)} · ${rp(o.price)}</div>
+    <div class="card" style="margin-top:12px">
+      <div class="nm" style="color:#ff5c7c;margin-bottom:4px">Status: Gagal membeli</div>
+      <div class="note">${escapeHtml(o.reason || "Verifikasi bukti transfer gagal.")}</div>
+    </div>
+    <button class="btn" onclick="closeModal()">Tutup</button>`);
+    activeOrderModalId = id;
+    return;
+  }
+  const elapsed = getOtpElapsed(o);
+  const rem = getOtpRemaining(o);
+  if(shouldRevealOtpNow(o)){
+    o.otpCode = generateRandomOtp();
+    save();
+  }
+  const statusText = o.otpCode
+    ? `✅ Kode OTP 6 digit telah terkirim! Silakan verifikasi nomor Anda sekarang.`
+    : `Kode OTP akan terkirim otomatis dalam rentang 10 menit · silakan verifikasi nomor Anda sebelum waktu habis (${fmtDur(rem)})`;
+
+  const pctOtp = o.otpDeadline ? Math.min(100, Math.max(2, Math.round((elapsed / OTP_WAIT_SECONDS) * 100))) : 100;
+  const proofSection = o.proofDataUrl
+    ? `<div class="card"><div class="sub">Bukti Tervalidasi (${VALID_RECEIVER} · Nominal Pas ${rp(o.price)})</div>
+       <div style="text-align:center"><img class="proof-preview" src="${o.proofDataUrl}" alt="Bukti Pembayaran"></div></div>`
+    : ``;
+
+  const pkgInfoBox = (o.pkgDuration || o.pkgLimit)
+    ? `<div class="pkg-meta" style="margin-top:8px">
+         ${o.pkgDuration ? `<span class="pkg-pill">📆 ${escapeHtml(o.pkgDuration)}</span>` : ""}
+         ${o.pkgLimit ? `<span class="pkg-pill">📩 ${escapeHtml(o.pkgLimit)}</span>` : ""}
+       </div>`
+    : "";
+
+  modal(`<span class="tag ok">PEMBAYARAN TERVERIFIKASI · NOMOR DIBERIKAN</span><h3 style="margin:8px 0 2px">Pesanan ${o.id}</h3><div class="sub">${escapeHtml(o.svc)} · ${escapeHtml(o.c)} · ${rp(o.price)}</div>
+  <div class="card" style="margin-top:12px">
+    <div class="sub">Nomor WhatsApp Yang Diberikan</div>
+    <div style="font-size:22px;font-weight:900;margin:6px 0;color:#fff">${escapeHtml(o.num)}</div>
+    ${pkgInfoBox}
+    <button class="btn sec" style="margin-top:10px" onclick="navigator.clipboard&&navigator.clipboard.writeText('${o.num}');this.textContent='Tersalin ✓'">Salin nomor</button>
+  </div>
+  <div class="card">
+    <div class="sub">Kode OTP SMS (6 Digit Unik)</div>
+    <div class="otp" id="otp_val">${o.otpCode || "———-———"}</div>
+    <div class="otp-live-panel">
+      <div class="warn-banner" style="margin:0 0 8px;${o.otpCode?'display:none':''}">⏳ Kode OTP akan terkirim otomatis selama waktu 10 menit ini · jangan tutup halaman</div>
+      <div class="otp-status-row">
+        <span>${o.otpCode ? '📩 KODE OTP 6 DIGIT DITERIMA' : '⏱️ WAKTU MENUNGGU OTP SMS'}</span>
+        <span id="otp_countdown_badge">${o.otpCode ? "SELESAI" : fmtDur(rem)}</span>
+      </div>
+      <div class="otp-meter"><div id="otp_meter_fill" class="otp-meter-fill" style="width:${pctOtp}%"></div></div>
+      <div id="otp_wait_info" class="note" style="text-align:center;margin-top:8px">${statusText}</div>
+    </div>
+  </div>
+  ${proofSection}
+  <button class="btn" onclick="closeModal()">Tutup</button>`);
+  activeOrderModalId = id;
+  updateOtpCountdown();
+}
+
+function riwayatView(){
+  return `${header("Riwayat")}<main>${S.orders.length?S.orders.map(o=>{
+    const isFailed = o.status === "failed";
+    const badgeHtml = isFailed ? `<span class="tag fail">Gagal membeli</span>` : `<span class="tag ok">AKTIF</span>`;
+    const numLine = (!isFailed && o.num && o.num !== "-") ? `<div class="note" style="color:#86efac;font-weight:700;margin-top:2px">Nomor: ${escapeHtml(o.num)}</div>` : "";
+    const subInfo = isFailed ? `${escapeHtml(o.c)} · ${escapeHtml(o.reason || "Gagal verifikasi")}` : `${escapeHtml(o.c)} · ${escapeHtml(o.t)}`;
+    const iconHtml = o.mode === "gacha" ? "🎰" : WA_ICON_SVG;
+    const iconCls = isFailed ? "" : "wa";
+    return `<div class="card row" style="cursor:pointer" onclick="showOrder('${o.id}')">
+    <div class="ic ${iconCls}" style="${isFailed?'background:rgba(239,68,68,.2)':''}">${iconHtml}</div>
+    <div class="grow"><div class="nm">${escapeHtml(o.svc)}</div><div class="sub">${subInfo}</div>${numLine}</div>
+    <div style="text-align:right"><div class="nm">${rp(o.price)}</div>${badgeHtml}</div></div>`;
+  }).join(""):'<div class="empty">Belum ada riwayat transaksi.</div>'}</main>`;
+}
+
+function getAiReply(text){
+  const t = text.toLowerCase();
+  if(t.includes("harga") || t.includes("gacha") || t.includes("vermet") || t.includes("sewa")){
+    return FAQ["Paket Sewa Vermet"] + " " + FAQ["Beda Vermet & Badak"];
+  }
+  if(t.includes("bayar") || t.includes("qris") || t.includes("gopay") || t.includes("bukti") || t.includes("nominal")){
+    return `Pembayaran wajib menuju ${VALID_RECEIVER} dengan nominal pas sesuai harga produk (tidak kurang dan tidak lebih) dalam batas waktu 10 menit. Setelah terverifikasi, nomor akan langsung diberikan.`;
+  }
+  if(t.includes("otp") || t.includes("kode") || t.includes("instan") || t.includes("lama")){
+    return "Sistem kami memakai jalur Kode Super Instan via SMS. Pastikan di aplikasi WhatsApp kamu memilih 'Verifikasi lewat SMS', bukan panggilan telepon.";
+  }
+  if(t.includes("halo") || t.includes("hai") || t.includes("p") || t.includes("assalam")){
+    return `Halo ${S.user ? S.user.name : "Kak"}! Ada yang bisa asisten ${BRAND} bantu seputar paket sewa WhatsApp, nomor virtual, atau pembayaran?`;
+  }
+  if(t.includes("cara") || t.includes("beli") || t.includes("order")){
+    return FAQ["Cara beli"];
+  }
+  return `Pastikan pembayaran menuju ${VALID_RECEIVER} dengan nominal pas sesuai produk, lalu unggah bukti pembayarannya untuk mendapatkan nomor.`;
+}
+
+function bantuanView(){
+  const initialMsgs = S.chatHistory.length
+    ? S.chatHistory.map(m=>`<div class="m ${m.role==='user'?'u':'b'}">${escapeHtml(m.text)}</div>`).join("")
+    : `<div class="m b">Halo${S.user?' '+escapeHtml(S.user.name):''}! Saya Asisten AI ${BRAND}. Silakan pilih topik cepat atau ketik pertanyaanmu di bawah.</div>`;
+
+  return `${header("Asisten AI")}<main>
+  <div class="card"><div class="nm" style="margin-bottom:6px">Panduan Singkat</div><ol class="steps">${GUIDE.map(g=>`<li>${g}</li>`).join("")}</ol></div>
+  <div class="card">
+    <div class="nm" style="margin-bottom:10px">🤖 Live Chat Asisten AI</div>
+    <div class="chips">${Object.keys(FAQ).map(k=>`<button onclick="ask('${k}')">${k}</button>`).join("")}</div>
+    <div class="msgs" id="msgs">${initialMsgs}</div>
+    <div class="chat-bar">
+      <input class="in" id="chat_input" placeholder="Tulis pertanyaan ke Asisten AI..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="chat-send" onclick="sendChat()">Kirim</button>
+    </div>
+  </div></main>`;
+}
+
+function appendChat(role, text){
+  S.chatHistory.push({role, text});
+  if(S.chatHistory.length > 40) S.chatHistory.shift();
+  save();
+  const m = $("#msgs");
+  if(m){
+    m.innerHTML += `<div class="m ${role==='user'?'u':'b'}">${escapeHtml(text)}</div>`;
+    m.scrollTop = m.scrollHeight;
+  }
+}
+
+function ask(k){
+  appendChat("user", k);
+  setTimeout(()=>appendChat("bot", FAQ[k]), 220);
+}
+
+function sendChat(){
+  const inp = $("#chat_input");
+  if(!inp) return;
+  const txt = inp.value.trim();
+  if(!txt) return;
+  inp.value = "";
+  appendChat("user", txt);
+  setTimeout(()=>appendChat("bot", getAiReply(txt)), 300);
+}
+
+/* ================= LIVE CHAT RESELLER & PANEL RESELLER PT NOKOS.IDD ================= */
+function getProcessingQueueInfo(){
+  const list = Array.isArray(S.orders) ? S.orders : [];
+  const activeOrProcessing = list.find(o => o && o.status === "active");
+  if(activeOrProcessing){
+    const queuePos = Math.max(1, (list.indexOf(activeOrProcessing) % 9) + 1);
+    return {
+      orderId: activeOrProcessing.id,
+      statusText: "Sedang Diproses",
+      queueNumber: queuePos,
+      svcName: activeOrProcessing.svc || "Layanan",
+      summary: `${activeOrProcessing.id} · Sedang Diproses · Antrean #${queuePos}`
+    };
+  }
+  const fallbackId = list.length > 0 ? list[0].id : ("ORD-" + String(Date.now()).slice(-6));
+  const queueNum = ((fallbackId.split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0)) % 8) + 2;
+  return {
+    orderId: fallbackId,
+    statusText: "Sedang Diproses",
+    queueNumber: queueNum,
+    svcName: list.length > 0 ? (list[0].svc || "Layanan") : "Layanan",
+    summary: `${fallbackId} · Sedang Diproses · Antrean #${queueNum}`
+  };
+}
+
+function getUserLatestOrderId(){
+  return getProcessingQueueInfo().orderId;
+}
+
+function ensureUserTicket(issueLabel){
+  const uname = (S.user && S.user.name) ? S.user.name : "Tamu";
+  const uid = (S.user && S.user.id) ? S.user.id : "guest";
+  const qInfo = getProcessingQueueInfo();
+  const orderId = qInfo.orderId;
+  let ticket = S.resellerChats.find(t => t.userId === uid);
+  if(!ticket){
+    ticket = {
+      id: "TKT-" + Date.now().toString().slice(-5),
+      userId: uid,
+      username: uname,
+      orderId: orderId,
+      queueNumber: qInfo.queueNumber,
+      orderStatus: qInfo.statusText,
+      issue: issueLabel || "Belum dipilih",
+      updatedAt: formatHHMM(new Date()),
+      messages: [
+        {
+          sender: "reseller",
+          name: BRAND,
+          text: `Halo ${uname}! Selamat datang di Live Chat Resmi ${BRAND}. Pesanan ID ${orderId} berstatus Sedang Diproses pada Antrean #${qInfo.queueNumber}. Silakan pilih kendala yang Anda alami agar tim kami segera membantu.`,
+          time: formatHHMM(new Date())
+        }
+      ]
+    };
+    S.resellerChats.unshift(ticket);
+  } else {
+    ticket.username = uname;
+    ticket.orderId = orderId;
+    ticket.queueNumber = qInfo.queueNumber;
+    ticket.orderStatus = qInfo.statusText;
+    if(issueLabel) ticket.issue = issueLabel;
+  }
+  save();
+  return ticket;
+}
+
+function livechatView(){
+  const ticket = ensureUserTicket();
+  const qInfo = getProcessingQueueInfo();
+  const orderOptions = S.orders.length
+    ? S.orders.map((o, i)=>`<option value="${escapeHtml(o.id)}" ${ticket.orderId===o.id?'selected':''}>${escapeHtml(o.id)} · Sedang Diproses · Antrean #${i + 1}</option>`).join("")
+    : `<option value="${escapeHtml(qInfo.orderId)}">${escapeHtml(qInfo.orderId)} · Sedang Diproses · Antrean #${qInfo.queueNumber}</option>`;
+
+  return `${header("Live Chat Reseller","profil")}<main>
+  <div class="wa-chat-shell">
+    <div class="wa-chat-head">
+      <img class="wa-avatar" src="${LOGO_FILE}" onerror="this.style.display='none'" alt="${BRAND}">
+      <div class="grow">
+        <div class="nm" style="font-size:15.5px">${BRAND} ${VERIFIED_TICK_SVG}</div>
+        <div class="sub" style="color:#86efac;font-size:12px">● Online · Layanan Bantuan Reseller Resmi</div>
+      </div>
+      <span class="badge" style="color:#86efac;border-color:rgba(34,197,94,.4);background:rgba(34,197,94,.16)">LIVE</span>
+    </div>
+
+    <div class="verify-box" style="margin:0 0 10px">
+      <div class="note" style="color:#fde047;font-weight:800;margin-bottom:8px;background:rgba(250,204,21,.08);border:1px solid rgba(250,204,21,.28);padding:8px 10px;border-radius:10px">
+        ⏳ ID Pesanan: <b>${escapeHtml(ticket.orderId)}</b> · Status: <b>Sedang Diproses</b> · Antrean Sistem: <b>#${escapeHtml(ticket.queueNumber || qInfo.queueNumber)}</b>
+      </div>
+      <div class="two-col">
+        <div>
+          <label style="margin:0 0 4px">Username Anda</label>
+          <input class="in" style="margin:0;padding:10px 12px;font-size:13px" value="${escapeHtml(ticket.username)}" readonly>
+        </div>
+        <div>
+          <label style="margin:0 0 4px">ID Pesanan & Antrean</label>
+          <select class="in" id="lc_order_id" style="margin:0;padding:10px 12px;font-size:13px" onchange="updateTicketOrderId(this.value)">
+            ${orderOptions}
+          </select>
+        </div>
+      </div>
+
+      <label style="margin:10px 0 6px">Pilih Kendala yang Anda Alami:</label>
+      <div class="chips" style="margin-bottom:2px">
+        ${LIVE_CHAT_ISSUES.map(iss=>`<button style="${ticket.issue===iss?'background:rgba(37,211,102,.25);border-color:#25d366;color:#fff':''}" onclick="sendUserIssue('${escapeHtml(iss)}')">${escapeHtml(iss)}</button>`).join("")}
+      </div>
+    </div>
+
+    <div class="msgs" id="reseller_msgs" style="max-height:330px">
+      ${ticket.messages.map(m => renderChatBubble(m, "user")).join("")}
+    </div>
+
+    <div class="chat-bar">
+      <input class="in" id="lc_input" placeholder="Tulis kendala Anda ke ${BRAND}..." onkeydown="if(event.key==='Enter')sendUserLiveChat()">
+      <button class="chat-send" style="background:linear-gradient(180deg,#25d366,#128c7e)" onclick="sendUserLiveChat()">Kirim</button>
+    </div>
+  </div>
+  </main>`;
+}
+
+function renderChatBubble(m, viewerRole){
+  const isMe = (viewerRole === "user" && m.sender === "user") || (viewerRole === "reseller" && m.sender === "reseller");
+  if(m.sender === "reseller"){
+    return `<div class="m ${isMe?'u':'r'}">
+      <div class="m-meta" style="color:#7dd3fc">${BRAND} ${VERIFIED_TICK_SVG}</div>
+      <div>${escapeHtml(m.text)}</div>
+      <div class="m-time">${escapeHtml(m.time || "")}</div>
+    </div>`;
+  }
+  return `<div class="m ${isMe?'u':'b'}">
+    <div class="m-meta">👤 ${escapeHtml(m.username || "User")} · ID: ${escapeHtml(m.orderId || "-")}</div>
+    ${m.issue ? `<div style="font-size:11px;background:rgba(0,0,0,.28);padding:3px 8px;border-radius:8px;margin-bottom:5px;display:inline-block">Kendala: <b>${escapeHtml(m.issue)}</b></div>` : ""}
+    <div>${escapeHtml(m.text)}</div>
+    <div class="m-time">${escapeHtml(m.time || "")}</div>
+  </div>`;
+}
+
+function updateTicketOrderId(val){
+  const ticket = ensureUserTicket();
+  ticket.orderId = val;
+  save();
+}
+
+function sendUserIssue(issueText){
+  const ticket = ensureUserTicket(issueText);
+  const qNum = ticket.queueNumber || getProcessingQueueInfo().queueNumber;
+  const oidEl = $("#lc_order_id");
+  const oid = oidEl ? oidEl.value : ticket.orderId;
+  ticket.orderId = oid;
+  ticket.issue = issueText;
+  ticket.updatedAt = formatHHMM(new Date());
+  ticket.messages.push({
+    sender: "user",
+    username: ticket.username,
+    orderId: oid,
+    queueNumber: qNum,
+    issue: issueText,
+    text: `Halo admin ${BRAND}, saya mengalami kendala: ${issueText} (Username: ${ticket.username}, ID Pesanan: ${oid}, Status: Sedang Diproses, Antrean #${qNum}). Mohon bantuannya.`,
+    time: formatHHMM(new Date())
+  });
+  save();
+  render();
+  const box = $("#reseller_msgs");
+  if(box) box.scrollTop = box.scrollHeight;
+}
+
+function sendUserLiveChat(){
+  const inp = $("#lc_input");
+  if(!inp) return;
+  const txt = inp.value.trim();
+  if(!txt) return;
+  inp.value = "";
+  const ticket = ensureUserTicket();
+  const oidEl = $("#lc_order_id");
+  const oid = oidEl ? oidEl.value : ticket.orderId;
+  ticket.orderId = oid;
+  ticket.updatedAt = formatHHMM(new Date());
+  ticket.messages.push({
+    sender: "user",
+    username: ticket.username,
+    orderId: oid,
+    issue: ticket.issue !== "Belum dipilih" ? ticket.issue : "",
+    text: txt,
+    time: formatHHMM(new Date())
+  });
+  save();
+  render();
+  const box = $("#reseller_msgs");
+  if(box) box.scrollTop = box.scrollHeight;
+}
+
+function openResellerPanel(){
+  if(S.resellerSavedCreds && S.resellerSavedCreds.u === RESELLER_USER && S.resellerSavedCreds.p === RESELLER_PASS){
+    S.resellerAuthed = true;
+    save();
+  }
+  go("reseller");
+}
+
+function resellerView(){
+  if(!S.resellerAuthed){
+    return `${header("Panel Reseller","profil")}<main class="reseller-panel-wrap">
+    <div class="reseller-hero" style="text-align:center">
+      <div style="display:grid;place-items:center;margin-bottom:10px">${logo().replace('class="logo"','class="logo" style="width:64px;height:64px"')}</div>
+      <div class="nm" style="justify-content:center;font-size:17.5px">Panel Reseller · ${BRAND} ${VERIFIED_TICK_SVG}</div>
+      <div class="sub" style="margin:5px 0 16px">Masuk dengan akun resmi <b>${BRAND}</b>.</div>
+      <div style="text-align:left">
+        <label>Username Reseller</label>
+        <input class="in" id="res_user" placeholder="Masukkan username reseller">
+        <label>Password Reseller</label>
+        <input class="in" id="res_pass" type="password" placeholder="Masukkan password reseller" onkeydown="if(event.key==='Enter')doResellerLogin()">
+        <div id="res_err" style="color:#ff5c7c;font-size:13px;min-height:18px;margin-bottom:8px"></div>
+        <button class="btn" onclick="doResellerLogin()">Masuk Panel Reseller</button>
+      </div>
+    </div>
+    </main>`;
+  }
+
+  if(!S.resellerChats.length){
+    ensureUserTicket();
+  }
+  if(!selectedTicketId || !S.resellerChats.some(t=>t.id===selectedTicketId)){
+    selectedTicketId = S.resellerChats[0] ? S.resellerChats[0].id : null;
+  }
+  const activeTicket = S.resellerChats.find(t=>t.id===selectedTicketId);
+
+  return `${header("Dashboard Reseller","profil")}<main class="reseller-panel-wrap">
+  <div class="reseller-hero" style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+    <div class="row" style="gap:10px">
+      <img class="wa-avatar" src="${LOGO_FILE}" onerror="this.style.display='none'" alt="${BRAND}">
+      <div>
+        <div class="nm">${BRAND} ${VERIFIED_TICK_SVG}</div>
+        <div class="sub" style="color:#86efac;font-size:12px">Panel Halus · Sesi Aktif</div>
+      </div>
+    </div>
+    <button class="btn sec" style="width:auto;padding:8px 12px;font-size:12px" onclick="logoutReseller()">Kunci Panel</button>
+  </div>
+
+  <div class="nm" style="margin:12px 0 8px;font-size:14.5px">📥 Daftar Chat Masuk Pembeli (${S.resellerChats.length})</div>
+  ${S.resellerChats.map(t=>`
+    <div class="ticket-item ${t.id===selectedTicketId?'on':''}" onclick="selectedTicketId='${t.id}';render()">
+      <div class="row" style="justify-content:space-between">
+        <div class="nm" style="font-size:14px">👤 ${escapeHtml(t.username)}</div>
+        <span class="tag ok">${escapeHtml(t.orderId)} · Antrean #${escapeHtml(t.queueNumber || 3)}</span>
+      </div>
+      <div class="sub" style="margin-top:4px;color:#fde047">Status: <b>Sedang Diproses</b> · Antrean #<b>${escapeHtml(t.queueNumber || 3)}</b></div>
+      <div class="sub" style="margin-top:2px;color:#fecaca">Kendala: <b>${escapeHtml(t.issue)}</b></div>
+      <div class="sub" style="margin-top:2px;font-size:12px">Update: ${escapeHtml(t.updatedAt || "-")}</div>
+    </div>
+  `).join("")}
+
+  ${activeTicket ? `
+  <div class="wa-chat-shell" style="margin-top:12px">
+    <div class="wa-chat-head">
+      <div class="grow">
+        <div class="nm" style="font-size:15px">Chat dengan 👤 ${escapeHtml(activeTicket.username)}</div>
+        <div class="sub" style="font-size:12px">ID Pesanan: <b>${escapeHtml(activeTicket.orderId)}</b> · Kendala: <b>${escapeHtml(activeTicket.issue)}</b></div>
+      </div>
+    </div>
+
+    <div class="msgs" id="admin_reseller_msgs" style="max-height:320px">
+      ${activeTicket.messages.map(m => renderChatBubble(m, "reseller")).join("")}
+    </div>
+
+    <div class="chat-bar">
+      <input class="in" id="res_reply_input" placeholder="Balas sebagai ${BRAND} ✓..." onkeydown="if(event.key==='Enter')sendResellerReply()">
+      <button class="chat-send" style="background:linear-gradient(180deg,#1d9bf0,#0369a1)" onclick="sendResellerReply()">Balas</button>
+    </div>
+  </div>
+  ` : ''}
+  </main>`;
+}
+
+function doResellerLogin(){
+  const u = ($("#res_user") ? $("#res_user").value.trim() : "");
+  const p = ($("#res_pass") ? $("#res_pass").value.trim() : "");
+  const err = $("#res_err");
+  if(u === RESELLER_USER && p === RESELLER_PASS){
+    S.resellerAuthed = true;
+    S.resellerSavedCreds = { u, p };
+    save();
+    render();
+  } else {
+    if(err) err.textContent = "Akses ditolak! Username atau Password Reseller tidak sesuai.";
+  }
+}
+
+function logoutReseller(){
+  S.resellerAuthed = false;
+  S.resellerSavedCreds = null;
+  save();
+  render();
+}
+
+function sendResellerReply(){
+  const inp = $("#res_reply_input");
+  if(!inp) return;
+  const txt = inp.value.trim();
+  if(!txt) return;
+  const ticket = S.resellerChats.find(t=>t.id===selectedTicketId);
+  if(!ticket) return;
+  inp.value = "";
+  ticket.updatedAt = formatHHMM(new Date());
+  ticket.messages.push({
+    sender: "reseller",
+    name: BRAND,
+    text: txt,
+    time: formatHHMM(new Date())
+  });
+  save();
+  render();
+  const box = $("#admin_reseller_msgs");
+  if(box) box.scrollTop = box.scrollHeight;
+}
+
+function showInfoSheet(title, text){
+  modal(`<h3 style="margin:0 0 8px;color:#fecaca">${title}</h3><div class="note" style="font-size:13.5px;margin-bottom:16px;line-height:1.65">${text}</div><button class="btn" onclick="closeModal()">Mengerti</button>`);
+}
+
+function profilView(){
+  return `${header("Profil")}<main>
+  <div class="card" style="text-align:center">
+    <div style="display:grid;place-items:center">${profileInitialAvatar(S.user && S.user.name)}</div>
+    <div class="nm" style="font-size:20px;margin-top:10px;justify-content:center">${escapeHtml(S.user.name)}</div>
+    <div class="sub">${escapeHtml(S.user.id)}</div>
+  </div>
+
+  <div class="card row" onclick="go('livechat')" style="cursor:pointer;border-color:rgba(37,211,102,.48);background:linear-gradient(135deg,rgba(37,211,102,.16),rgba(24,8,14,.85))">
+    <div class="ic wa" style="width:44px;height:44px">${WA_ICON_SVG}</div>
+    <div class="grow">
+      <div class="nm">Live Chat Reseller · ${BRAND} ${VERIFIED_TICK_SVG}</div>
+      <div class="sub" style="color:#86efac;font-weight:700">Chat langsung di web · Sertakan Username & ID Pesanan</div>
+    </div>
+    <div class="chev" style="color:#25d366">›</div>
+  </div>
+
+  <div class="card row" onclick="openResellerPanel()" style="cursor:pointer;border-color:rgba(29,155,240,.45);background:linear-gradient(135deg,rgba(29,155,240,.14),rgba(24,8,14,.85))">
+    <div class="ic wv" style="width:44px;height:44px">🛡️</div>
+    <div class="grow">
+      <div class="nm">Panel Reseller ${BRAND} ${VERIFIED_TICK_SVG}</div>
+      <div class="sub" style="color:#7dd3fc;font-weight:700">${S.resellerAuthed ? "Akses Reseller Aktif · Langsung Masuk" : "Khusus Reseller Resmi (Wajib Login Kredensial)"}</div>
+    </div>
+    <div class="chev" style="color:#1d9bf0">›</div>
+  </div>
+
+  <div class="card row" onclick="go('riwayat')" style="cursor:pointer"><div class="grow nm">Riwayat Pesanan</div><div class="chev">›</div></div>
+  <div class="card row" onclick="go('bantuan')" style="cursor:pointer"><div class="grow nm">Asisten AI & Bantuan</div><div class="chev">›</div></div>
+  <div class="card row" onclick="showInfoSheet('Keamanan & Privasi Akun','Setiap transaksi wajib menuju ${VALID_RECEIVER} dengan nominal pas sesuai produk dalam batas waktu 10 menit.')" style="cursor:pointer"><div class="grow nm">Keamanan & Privasi</div><div class="chev">›</div></div>
+  <div class="card row" onclick="logout()" style="cursor:pointer"><div class="grow nm" style="color:#ff5c7c">Keluar Akun</div><div class="chev">›</div></div></main>`;
+}
+
+function logout(){
+  getRegisteredUsers();
+  S.user = null;
+  save();
+  view = "auth";
+  authTab = "login";
+  render();
+}
+
+const UNBAN_PRICE = 35000;
+const UNBAN_COUNTRY_CODES = ["+62", "+60", "+65", "+1", "+44", "+91", "+55", "+63", "+66", "+81"];
+const UNBAN_ISSUES = [
+  "Nomor Terbanned Permanen",
+  "Terkena Pembatasan / Spam",
+  "Tidak Bisa Terima Kode OTP",
+  "Akun Keluar Sendiri (Logged Out)",
+  "Kendala Sistem Lainnya"
+];
+
+let unbanState = {
+  step: "form",
+  dialCode: "+62",
+  phone: "",
+  issue: "",
+  issueOpen: false,
+  proofDataUrl: null,
+  proofName: "",
+  proofValid: false,
+  detectNote: "",
+  progress: 0,
+  statusText: "Menghubungkan ke Server...",
+  expiresAt: 0,
+  orderId: ""
+};
+
+function openUnbanModal(){
+  unbanState = {
+    step: "form",
+    dialCode: "+62",
+    phone: "",
+    issue: "",
+    issueOpen: false,
+    proofDataUrl: null,
+    proofName: "",
+    proofValid: false,
+    detectNote: "",
+    progress: 0,
+    statusText: "Menghubungkan ke Server...",
+    expiresAt: Date.now() + QR_EXPIRE_SECONDS * 1000,
+    orderId: "UNB-" + Date.now().toString().slice(-6)
+  };
+  renderUnbanModal();
+}
+
+function selectUnbanIssue(idx){
+  unbanState.issue = UNBAN_ISSUES[idx];
+  unbanState.issueOpen = false;
+  renderUnbanModal();
+}
+
+function goUnbanQris(){
+  const pInp = $("#unban_phone");
+  const rawPhone = pInp ? pInp.value.trim() : unbanState.phone;
+  const cleanDigits = rawPhone.replace(/^0+/, "").replace(/[^0-9]/g, "");
+  const err = $("#unban_err");
+  if(!cleanDigits || cleanDigits.length < 7){
+    if(err) err.textContent = "Masukkan nomor WhatsApp terkendala tanpa angka 0 di depan.";
+    return;
+  }
+  if(!unbanState.issue){
+    if(err) err.textContent = "Pilih kategori kendala masalah akun Anda terlebih dahulu.";
+    return;
+  }
+  unbanState.phone = cleanDigits;
+  unbanState.expiresAt = Date.now() + QR_EXPIRE_SECONDS * 1000;
+  unbanState.proofDataUrl = null;
+  unbanState.proofName = "";
+  unbanState.proofValid = false;
+  unbanState.detectNote = "";
+  unbanState.step = "qris";
+  renderUnbanModal();
+}
+
+function handleUnbanProofUpload(input){
+  if(!input.files || !input.files[0]) return;
+  const file = input.files[0];
+  const reader = new FileReader();
+  reader.onload = async e => {
+    unbanState.proofDataUrl = e.target.result;
+    unbanState.proofName = file.name;
+    unbanState.proofValid = false;
+    unbanState.detectNote = `⏳ Memeriksa nama "${VALID_RECEIVER}" dan nominal pas ${rp(UNBAN_PRICE)}...`;
+    renderUnbanModal();
+    const res = await verifyPaymentProof(file, e.target.result, UNBAN_PRICE);
+    unbanState.proofValid = res.ok;
+    unbanState.detectNote = res.msg;
+    renderUnbanModal();
+  };
+  reader.readAsDataURL(file);
+}
+
+function confirmUnbanPayment(){
+  if(!unbanState.proofDataUrl || !unbanState.proofValid){
+    unbanState.detectNote = `❌ Bukti pembayaran wajib ke ${VALID_RECEIVER} dengan nominal pas ${rp(UNBAN_PRICE)}!`;
+    renderUnbanModal();
+    return;
+  }
+  const rem = Math.max(0, Math.ceil((unbanState.expiresAt - Date.now()) / 1000));
+  if(rem <= 0){
+    recordFailedPurchase({
+      id: unbanState.orderId,
+      svc: "WhatsApp Unban PRO",
+      c: `${unbanState.dialCode} ${unbanState.phone}`,
+      price: UNBAN_PRICE
+    }, "Waktu QRIS 10 menit habis");
+    closeModal();
+    view = "riwayat";
+    render();
+    return;
+  }
+  startUnbanQueueProgress();
+}
+
+function startUnbanQueueProgress(){
+  unbanState.step = "processing";
+  unbanState.progress = 4;
+  unbanState.statusText = "Menghubungkan ke Server...";
+  renderUnbanModal();
+
+  const stages = [
+    [4,  "Menghubungkan ke Server..."],
+    [29, `Memvalidasi Pembayaran (${VALID_RECEIVER} · ${rp(UNBAN_PRICE)})...`],
+    [58, "Mengirim Banding Pemulihan Nomor..."],
+    [84, "Menyinkronkan Tiket Prioritas..."],
+    [92, "Memverifikasi Antrean Sistem..."],
+    [100,"Banding Terverifikasi!"]
+  ];
+  let idx = 0;
+  const iv = setInterval(()=>{
+    idx++;
+    if(idx >= stages.length){
+      clearInterval(iv);
+      unbanState.progress = 100;
+      unbanState.step = "done";
+      const fullNum = `${unbanState.dialCode} ${unbanState.phone}`;
+      S.orders.unshift({
+        id: unbanState.orderId,
+        svc: "WhatsApp Unban PRO",
+        c: unbanState.issue,
+        price: UNBAN_PRICE,
+        num: fullNum,
+        t: new Date().toLocaleString("id-ID"),
+        status: "active",
+        statusLabel: "DIPROSES",
+        proofDataUrl: unbanState.proofDataUrl,
+        proofName: unbanState.proofName,
+        proofTime: formatHHMM(new Date()),
+        unbanIssue: unbanState.issue,
+        otpCode: null,
+        otpDeadline: 0
+      });
+      save();
+      renderUnbanModal();
+      return;
+    }
+    unbanState.progress = stages[idx][0];
+    unbanState.statusText = stages[idx][1];
+    const pBar = $("#unban_prog_bar");
+    const pTxt = $("#unban_prog_txt");
+    const pPct = $("#unban_prog_pct");
+    if(pBar) pBar.style.width = unbanState.progress + "%";
+    if(pTxt) pTxt.textContent = unbanState.statusText;
+    if(pPct) pPct.textContent = unbanState.progress + "%";
+  }, 650);
+}
+
+function renderUnbanModal(){
+  if(unbanState.step === "form"){
+    modal(`
+      <div style="background:rgba(10,22,16,.88);border:1px solid rgba(34,197,94,.32);border-radius:18px;padding:14px;margin-bottom:14px">
+        <div class="row" style="gap:12px">
+          <div class="ic wa" style="width:46px;height:46px;box-shadow:0 0 18px rgba(34,197,94,.4)">${WA_ICON_SVG}</div>
+          <div class="grow">
+            <div class="nm" style="font-size:17px">WhatsApp Unban <span class="badge" style="margin:0;background:rgba(34,197,94,.2);color:#4ade80;border-color:rgba(34,197,94,.45)">PRO</span></div>
+            <div class="sub">Layanan Pemulihan Nomor Terblokir Otomatis · <b>${rp(UNBAN_PRICE)}</b></div>
+          </div>
+        </div>
+      </div>
+
+      <label style="color:#cbd5e1;letter-spacing:.5px">NOMOR WHATSAPP TERKENDALA *</label>
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">
+        <select class="in" style="width:94px;margin:0;font-weight:800" onchange="unbanState.dialCode=this.value">
+          ${UNBAN_COUNTRY_CODES.map(code=>`<option value="${code}" ${unbanState.dialCode===code?'selected':''}>${code}</option>`).join("")}
+        </select>
+        <input class="in" id="unban_phone" type="tel" style="margin:0;flex:1" placeholder="81234567890" value="${escapeHtml(unbanState.phone)}" oninput="unbanState.phone=this.value">
+      </div>
+      <div class="note" style="color:#4ade80;margin-bottom:14px">ⓘ Tanpa angka 0 di depan (Contoh: 81234567890).</div>
+
+      <label style="color:#cbd5e1;letter-spacing:.5px">PILIH KATEGORI KENDALA *</label>
+      <div class="card" style="padding:12px 14px;margin-bottom:10px;cursor:pointer;border-color:rgba(34,197,94,.35);background:rgba(255,255,255,.04)" onclick="unbanState.issueOpen=!unbanState.issueOpen;renderUnbanModal()">
+        <div class="row" style="justify-content:space-between">
+          <span style="font-size:14px;font-weight:700;color:${unbanState.issue?'#fff':'#94a3b8'}">${escapeHtml(unbanState.issue || "Pilih masalah akun Anda...")}</span>
+          <span style="color:#94a3b8;font-weight:800">${unbanState.issueOpen?'▲':'▼'}</span>
+        </div>
+      </div>
+
+      ${unbanState.issueOpen ? `
+        <div style="background:#f8fafc;color:#0f172a;border-radius:16px;padding:8px;margin-bottom:12px;box-shadow:0 12px 30px rgba(0,0,0,.55)">
+          <div style="padding:10px 12px;font-size:13.5px;font-weight:700;color:#64748b;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center">
+            <span>Pilih masalah akun Anda...</span>
+            <span style="width:18px;height:18px;border-radius:50%;border:2px solid #94a3b8;display:inline-block"></span>
+          </div>
+          ${UNBAN_ISSUES.map((item, i)=>`
+            <div onclick="selectUnbanIssue(${i})" style="padding:12px;border-bottom:${i<UNBAN_ISSUES.length-1?'1px solid #e2e8f0':'0'};display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:700;font-size:14px;color:#0f172a">
+              <span>${item}</span>
+              <span style="width:20px;height:20px;border-radius:50%;border:2px solid ${unbanState.issue===item?'#16a34a':'#64748b'};background:${unbanState.issue===item?'radial-gradient(circle,#16a34a 45%,transparent 50%)':'transparent'};display:inline-block;flex:none"></span>
+            </div>
+          `).join("")}
+        </div>
+      ` : ''}
+
+      <div id="unban_err" style="color:#ff5c7c;font-size:12.5px;min-height:18px;margin:4px 0 8px"></div>
+      <button class="btn" style="background:linear-gradient(180deg,#22c55e,#15803d);border-color:rgba(134,239,172,.45);box-shadow:0 8px 24px rgba(34,197,94,.35)" onclick="goUnbanQris()">Kirim Banding Pemulihan ➤ (${rp(UNBAN_PRICE)})</button>
+      <button class="btn sec" style="margin-top:8px" onclick="closeModal()">Batal</button>
+    `);
+    return;
+  }
+
+  if(unbanState.step === "qris"){
+    const rem = Math.max(0, Math.ceil((unbanState.expiresAt - Date.now()) / 1000));
+    const hasProof = !!unbanState.proofDataUrl;
+    const isValid = hasProof && !!unbanState.proofValid;
+    modal(`
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <h3 style="margin:0">Pembayaran Unban</h3>
+        <span class="qris-badge">⚡ NOMINAL HARUS PAS ${rp(UNBAN_PRICE)}</span>
+      </div>
+      <div class="sub" style="margin-top:4px">Nomor: <b>${escapeHtml(unbanState.dialCode + " " + unbanState.phone)}</b> · ${escapeHtml(unbanState.issue)}</div>
+      <div class="note" style="color:#fecaca;margin-top:6px">Tujuan wajib: <b>${VALID_RECEIVER}</b> · Nominal wajib pas <b>${rp(UNBAN_PRICE)}</b>.</div>
+
+      <div class="timer-box">
+        <div class="sub">Batas waktu pembayaran & verifikasi (10 menit):</div>
+        <div id="unban_qr_timer" class="timer-val ${rem<=60?'warn':''}">${fmtDur(rem)}</div>
+      </div>
+
+      <div class="qr-wrap">
+        <div class="qrbox">
+          <img src="${QR_FILE}" alt="QRIS Pembayaran" onerror="this.outerHTML='<div class=qrph>QRIS gagal dimuat.<br>Periksa koneksi internet.</div>'">
+        </div>
+        <div class="qr-foot">SCAN QRIS · GOPAY · DANA · OVO · SHOPEEPAY · BANK</div>
+      </div>
+
+      <div class="upload-box ${isValid?'has-file':'unpaid'}" onclick="document.getElementById('unban_proof_input').click()">
+        <input type="file" id="unban_proof_input" accept="image/*" style="display:none" onchange="handleUnbanProofUpload(this)">
+        ${hasProof
+          ? `<div class="nm" style="color:${isValid?'var(--ok)':'#ff5c7c'};justify-content:center">${isValid?'✅ Bukti Pembayaran Valid':'❌ Bukti Pembayaran Tidak Sesuai'}</div>
+             <div class="sub" style="margin-top:2px">${escapeHtml(unbanState.proofName)} (ketuk untuk ganti)</div>
+             <div class="note" style="color:${isValid?'#86efac':'#fca5a5'};margin-top:4px">${escapeHtml(unbanState.detectNote)}</div>
+             <img class="proof-preview" src="${unbanState.proofDataUrl}" alt="Bukti Pembayaran">`
+          : `<div class="nm" style="color:var(--warn);justify-content:center">📎 Unggah Foto / Screenshot Bukti Pembayaran</div>
+             <div class="sub" style="margin-top:4px">GoPay, QRIS, DANA, OVO & Bank · Tujuan: <b>${VALID_RECEIVER}</b> · Nominal pas <b>${rp(UNBAN_PRICE)}</b></div>`
+        }
+      </div>
+
+      ${!isValid && unbanState.detectNote ? `<div class="warn-banner">${escapeHtml(unbanState.detectNote)}</div>` : ""}
+
+      <button class="btn" style="background:linear-gradient(180deg,#22c55e,#15803d);border-color:rgba(134,239,172,.45);box-shadow:0 8px 24px rgba(34,197,94,.35)" ${isValid?"":"disabled"} onclick="confirmUnbanPayment()">Verifikasi & Proses Banding</button>
+      <button class="btn sec" style="margin-top:8px" onclick="unbanState.step='form';renderUnbanModal()">Kembali</button>
+    `);
+    return;
+  }
+
+  if(unbanState.step === "processing"){
+    modal(`
+      <div class="card" style="background:rgba(10,22,16,.94);border-color:rgba(34,197,94,.42);padding:18px">
+        <div class="row" style="gap:12px">
+          <div class="ic wa" style="width:46px;height:46px;box-shadow:0 0 18px rgba(34,197,94,.45)">${WA_ICON_SVG}</div>
+          <div class="grow">
+            <div class="nm" style="font-size:17px">WhatsApp Unban <span class="badge" style="margin:0;background:rgba(34,197,94,.2);color:#4ade80;border-color:rgba(34,197,94,.45)">PRO</span></div>
+            <div class="sub">Layanan Pemulihan Nomor Terblokir Otomatis</div>
+          </div>
+        </div>
+
+        <div class="otp-status-row" style="margin-top:16px;color:#4ade80">
+          <span id="unban_prog_txt">${escapeHtml(unbanState.statusText)}</span>
+          <span id="unban_prog_pct">${unbanState.progress}%</span>
+        </div>
+        <div class="prog-wrap">
+          <div id="unban_prog_bar" class="prog-bar" style="width:${unbanState.progress}%"></div>
+        </div>
+        <div class="note" style="text-align:center;color:#cbd5e1">Mohon jangan menutup halaman ini selama proses berjalan.</div>
+      </div>
+    `);
+    return;
+  }
+
+  if(unbanState.step === "done"){
+    modal(`
+      <div style="background:rgba(10,22,16,.92);border:1px solid rgba(34,197,94,.38);border-radius:20px;padding:22px 16px;text-align:center">
+        <div style="width:62px;height:62px;border-radius:18px;margin:0 auto 14px;background:rgba(34,197,94,.18);border:1px solid rgba(34,197,94,.45);display:grid;place-items:center;font-size:30px;color:#22c55e;box-shadow:0 0 24px rgba(34,197,94,.35)">✓</div>
+        <h3 style="margin:0 0 10px;font-size:21px;color:#fff">Banding Berhasil Diproses!</h3>
+        <div class="note" style="font-size:13.5px;color:#e2e8f0;margin-bottom:18px;line-height:1.65">
+          Permintaan unban nomor WhatsApp Anda telah masuk ke sistem peninjauan otomatis. Mohon tunggu proses verifikasi tim support dalam <b style="color:#4ade80">5–10 menit</b> ke depan.
+        </div>
+        <button class="btn" style="background:linear-gradient(180deg,#22c55e,#15803d);border-color:rgba(134,239,172,.45);box-shadow:0 8px 24px rgba(34,197,94,.35)" onclick="closeModal();go('riwayat')">Selesai & Mengerti</button>
+      </div>
+    `);
+  }
+}
+
+function updateOtpCountdown(){
+  if(activeOrderModalId && $("#modal")){
+    const o = S.orders.find(x=>x.id===activeOrderModalId);
+    const infoEl = $("#otp_wait_info");
+    if(o && o.status==="active" && !o.otpCode && infoEl){
+      const elapsed = getOtpElapsed(o);
+      const rem = getOtpRemaining(o);
+      const pctOtp = Math.min(100, Math.max(2, Math.round((elapsed / OTP_WAIT_SECONDS) * 100)));
+      const badgeEl = $("#otp_countdown_badge");
+      const fillEl = $("#otp_meter_fill");
+      if(badgeEl) badgeEl.textContent = rem > 0 ? fmtDur(rem) : "HABIS";
+      if(fillEl) fillEl.style.width = pctOtp + "%";
+      if(shouldRevealOtpNow(o)){
+        o.otpCode = generateRandomOtp();
+        save();
+        showOrder(o.id);
+      } else {
+        infoEl.textContent = `Kode OTP akan terkirim otomatis dalam rentang 10 menit · silakan verifikasi nomor Anda sebelum waktu habis (${fmtDur(rem)})`;
+      }
+    }
+  }
+}
+
+setInterval(()=>{
+  const { totalOrder, totalUser } = getLiveCounters();
+  const ordEl = $("#dash_total_order");
+  const usrEl = $("#dash_total_user");
+  if(ordEl) ordEl.textContent = fmtCount(totalOrder);
+  if(usrEl) usrEl.textContent = fmtCount(totalUser);
+
+  const feedEl = $("#testi_feed_list");
+  const revCountEl = $("#testi_total_reviews");
+  const currentKey = `${(S.orders||[]).filter(o=>o&&o.status==="active").length}`;
+  if(feedEl && lastRenderedTestiOrderCount !== currentKey){
+    const shouldAnimate = lastRenderedTestiOrderCount !== null;
+    lastRenderedTestiOrderCount = currentKey;
+    feedEl.innerHTML = renderTestiCardsHtml(shouldAnimate);
+    if(revCountEl){
+      revCountEl.textContent = fmtCount(getDynamicTestimonials().totalReviewCount);
+    }
+  }
+
+  if($("#modal") && unbanState && unbanState.step === "qris"){
+    const uRem = Math.max(0, Math.ceil((unbanState.expiresAt - Date.now()) / 1000));
+    const uEl = $("#unban_qr_timer");
+    if(uEl){
+      uEl.textContent = uRem > 0 ? fmtDur(uRem) : "00:00 (Kadaluwarsa)";
+      uEl.className = `timer-val ${uRem<=0?'fail':uRem<=60?'warn':''}`;
+    }
+  }
+  if(activeCheckout){
+    const rem = getQrRemaining();
+    if(rem <= 0){
+      recordFailedPurchase(activeCheckout, "Waktu QRIS 10 menit habis · Anda belum menyelesaikan pembayaran");
+      activeCheckout = null;
+      closeModal();
+      if(view === "riwayat") render();
+    } else {
+      const el = $("#qr_timer");
+      if(el){
+        el.textContent = fmtDur(rem);
+        el.className = `timer-val ${rem<=60?'warn':''}`;
+      }
+    }
+  }
+  updateOtpCountdown();
+}, 1000);
+
+function modal(h){
+  closeModal();
+  const d = document.createElement("div");
+  d.className = "modal";
+  d.id = "modal";
+  d.onclick = e => {
+    if(e.target === d){
+      if(activeCheckout) recordFailedPurchase(activeCheckout,"Pesanan ditutup sebelum verifikasi selesai");
+      activeCheckout = null;
+      activeOrderModalId = null;
+      closeModal();
+      if(view === "riwayat") render();
+    }
+  };
+  d.innerHTML = `<div class="sheet">${h}</div>`;
+  document.body.appendChild(d);
+}
+
+function closeModal(){
+  activeOrderModalId = null;
+  const m = $("#modal");
+  if(m) m.remove();
+}
+
+function go(v){
+  if(!S.user && v !== "auth"){
+    view = "auth";
+    render();
+    return;
+  }
+  view = v;
+  render();
+  window.scrollTo(0,0);
+}
+
+function render(){
+  if(!S.user && view !== "auth"){
+    view = "auth";
+  }
+  const V = {
+    auth:authView,
+    home:homeView,
+    layanan:layananView,
+    negara:negaraView,
+    riwayat:riwayatView,
+    bantuan:bantuanView,
+    profil:profilView,
+    livechat:livechatView,
+    reseller:resellerView,
+  };
+  $("#app").innerHTML = V[view]() + (view==="auth" ? "" : navbar());
+  const m = $("#msgs");
+  if(m) m.scrollTop = m.scrollHeight;
+  const rMsgs = $("#reseller_msgs");
+  if(rMsgs) rMsgs.scrollTop = rMsgs.scrollHeight;
+  const aMsgs = $("#admin_reseller_msgs");
+  if(aMsgs) aMsgs.scrollTop = aMsgs.scrollHeight;
+}
+
+render();
+</script>
+</body>
+</html>
